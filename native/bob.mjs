@@ -2,9 +2,10 @@ import * as T from 'three'
 
 // A separate shell and tapered locks in the portrait's landmark coordinates.
 // Input points are lateral offset, height from the page top, forward depth.
-export function bob(cartographer=false){
+export function bob(cartographer=false,compact=false){
  const pieces=[]
  function surface(name,rows,sides,point,shade){
+   if(compact){rows=Math.ceil(rows*0.5);sides=Math.max(8,Math.ceil(sides*0.5))}
    const vertices=[],faces=[],flow=[]
    for(let i=0;i<=rows;i++){
      for(let j=0;j<sides;j++){

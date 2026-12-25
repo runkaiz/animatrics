@@ -8,7 +8,7 @@ GROUPS={
         'forearm':'Forearm fullness','wrist':'Wrist width'},
     'Torso and seat':{
         'neck':'Neck thickness','ribs':'Rib width','waist':'Waist width','waist_depth':'Waist depth',
-        'waist_fill':'Natural waist fullness',
+        'waist_fill':'Waist fullness',
         'seat_width':'Glute width','seat_height':'Glute height','lift':'Glute lift'},
     'Legs':{'thigh_taper':'Thigh taper','knee':'Knee width','calf_taper':'Calf taper','ankle':'Ankle width'}
 }
@@ -71,8 +71,11 @@ def offsets(body,rig,rest):
         keys['calf_taper']-=calf*(.17*smooth(lower_leg)*smooth((d-.045)/.23)*smooth((.86-d)/.32))[:,None]
         keys['knee']+=joint(knee,hip,ankle,smooth(upper_leg+lower_leg),.071,.18)
         keys['ankle']+=joint(ankle,knee,ankle,smooth(lower_leg+mask('foot'+side)),.042,.17)*smooth((z-.014)/.024)[:,None]
-    # Preserve values of the original prototype waist slider for old presets.
-    waist=bell(z,.855,.071)*smooth((.18-ax)/.042)
+    # The inner upper arm crosses the waist's spatial envelope. Fade out
+    # through the torso side of the axilla, before subdivision blends the rim.
+    limb=mask(*(g.name for g in body.vertex_groups if 'arm' in g.name or 'shoulder' in g.name))
+    waist_mask=1-smooth(limb/.18)
+    waist=bell(z,.855,.071)*smooth((.18-ax)/.042)*waist_mask
     keys['waist'][:,0]=.17*x*waist
     keys['waist'][:,1]=.08*(y-.006)*waist
     keys['waist_depth'][:,1]=.18*(y+.019)*waist
@@ -81,7 +84,7 @@ def offsets(body,rig,rest):
     # Fill the higher pinch between the iliac crest and lower ribs. Limit
     # lateral displacement on the front of the chest and exclude the arms.
     band=bell(z,.927,np.where(z<.927,.064,.095))*smooth((.15-ax)/.048)
-    band*=smooth((1.075-z)/.065)
+    band*=smooth((1.075-z)/.065)*waist_mask
     side=x/np.sqrt(x*x+(y+.01)**2+.0004)
     band*=1-smooth((z-.947)/.055)*smooth((-y-.035)/.048)
     keys['waist_fill'][:,0]=.030*side*band

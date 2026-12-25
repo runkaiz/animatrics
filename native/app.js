@@ -76,8 +76,17 @@ function draw(){
  }
  renderer.setScissorTest(false)
  $('ticks').replaceChildren()
+ $('centimeters').replaceChildren()
  if(comparison)return
  if(!$('ruler').checked||!['Front','Side','Back'].includes(view)||Math.abs(camera.position.y-orbit.target.y)>.05)return
+ for(let cm=0;cm<=200;cm+=25){
+   const y=new T.Vector3(0,cm/100,0).project(camera).y
+   if(y>1||y< -1)continue
+   const line=document.createElement('i')
+   line.style.top=(1-y)*50+'%'
+   line.textContent=cm+' cm'
+   $('centimeters').append(line)
+ }
  for(let n=0;n<=Math.ceil(h/span);n++){
    const y=new T.Vector3(0,Math.max(0,h-n*span),0).project(camera).y
    if(y>1||y< -1)continue
@@ -100,10 +109,11 @@ function focus(name){
  const size=h/1.7
  const head=["Head","Profile","Nape"].includes(name)
  if(head)orbit.target.set(0,h-span*.47,-.016*size)
- else if(full)orbit.target.set(0,h*.5,0)
+ else if(full)orbit.target.set(0,1.045,0)
  else orbit.target.set(.157*size,1.24*size,-.044*size)
- camera.zoom=2/Math.max((full?($('compare').checked?2.27:2.12):.45)*size,(full?1.03:.4)*size/ratio)
- if(head)camera.zoom=2/Math.max(span*1.65,span*.90/ratio)
+ // Full-body shots share a fixed metric frame and floor across all heights.
+ camera.zoom=full?2/Math.max(2.54,1.26/ratio):2/Math.max(.45*size,.4*size/ratio)
+ if(head)camera.zoom=2/Math.max(.56,.38/ratio)
  camera.position.copy(orbit.target).add(new T.Vector3().setFromSphericalCoords(4,(90-pitch)*Math.PI/180,yaw*Math.PI/180))
  camera.updateProjectionMatrix()
  for(const b of $('views').children)b.classList.toggle('active',b.textContent===view)
@@ -237,13 +247,12 @@ async function refresh(){
      cached=signature
    }
    $('mid').textContent='Live · '+Math.round(spec.masculinity*100)+'%'
-   if(['Head','Profile','Nape'].includes(view)&&Math.abs(span-priorSpan)>.0001){
+   if(['Head','Profile','Nape'].includes(view)&&(Math.abs(span-priorSpan)>1e-6||Math.abs(h-previous)>1e-6)){
      const oldCenter=orbit.target.clone()
      orbit.target.y=h-span*.47
      orbit.target.z=-.016*h/1.7
      camera.position.add(orbit.target).sub(oldCenter)
-     camera.zoom=2/Math.max(span*1.65,span*.90*main.clientHeight/main.clientWidth*($('compare').checked?3:1))
-     camera.updateProjectionMatrix();orbit.update()
+     orbit.update()
    }
    const cm=v=>(100*v).toFixed(1)+' cm'
    const top=Math.max(h,...['Hair','Bangs'].map(name=>{
@@ -257,9 +266,9 @@ async function refresh(){
    $('visualHead').textContent=cm(span+top-h)
    $('ratio').textContent=(h/span).toFixed(2)+' heads'
    $('status').textContent='● Live · Native Blender rig'
-   if(!['Head','Profile','Nape'].includes(view)&&Math.abs(h-previous)>.0001){
-     orbit.target.multiplyScalar(h/previous);camera.position.multiplyScalar(h/previous)
-     camera.zoom*=previous/h;camera.updateProjectionMatrix();orbit.update()
+   if(!['Head','Profile','Nape','Front','Side','Back'].includes(view)&&Math.abs(h-previous)>1e-6){
+     const original=orbit.target.clone()
+     orbit.target.multiplyScalar(h/previous);camera.position.add(orbit.target).sub(original);orbit.update()
    }
    draw()
  }catch(e){console.error(e);$('status').textContent=e.message}

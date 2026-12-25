@@ -4,6 +4,14 @@
 
 The viewer requests Blender's evaluated vertex positions after each change. It keeps the author's rest mesh, vertex groups, armature, UVs and existing shape keys. The clay preview includes optional colored eye and brow details using Lucielle’s packed iris texture. Lucielle’s original face ends under the hair. The new Lucielle.Scalp object spans the crown, nape and underside of the chin. Lucielle.HumanEars is an optional pair of human ears. Both follow the head.x bone. These are separate surfaces fitted to the existing mesh boundaries. The preview blends their rim normals. The Blender copy may show fine seams. Hair and ear visibility carry into **Save Blender copy**. Wireframe is preview-only, and exported JSON contains body controls including the stance. The Blender copy hides clothing and accessories and disables outlines and the face geometry-nodes modifier for inspection. Those objects and modifiers remain in the file.
 
+## Stature and slider checks
+
+Front, Side and Back keep the same camera scale and ground position as stature changes. The right ruler uses centimeters. The left ruler uses the current chin-to-scalp length. Head and shoulder close-ups track the subject while preserving zoom.
+
+With the native server running, `node native/slider-check.mjs` exercises every range input at its minimum, midpoint and maximum. The file `.local/native/checks/slider-check.csv` records peak vertex motion for both intervals. This detects inactive ranges. It cannot establish that every affected vertex belongs to the intended anatomy.
+
+The saved rig retains an editable mask for the extra upper lash strips. The shape controls and native expression data remain on the original cage. Waist width, depth and fullness fade out across the torso side of the arm joint. Run the waist isolation check below to measure movement on arm-dominant vertices across three frames.
+
 ## Mannequin view
 
 Open [SFW mode](http://127.0.0.1:8766/#sfw) or click **SFW** above the height slider. Genitals and Nipples work independently in both modes. Clicking SFW again restores the previous combination within this session. The settings `show_genitals` and `show_nipples` are each 0 or 1. Both default to 1 for compatibility. Set them to 0 for a smooth mannequin. The body selector and nipple slider values stay intact while hidden.
@@ -18,30 +26,30 @@ The smooth pelvic surface works without a donor file. The smooth chest uses a se
 
 [Compare the Traveler drawing](http://127.0.0.1:8766/traveler) or [edit the resting face](http://127.0.0.1:8766/#traveler). The optional reference page uses the supplied drawing in `.local/traveler/reference.png` and a separate 3D bob fitted to this preset. The collar, iris shading and blush are preview materials. The browser editor uses the regular clay model. The comparison page reloads the saved study, independently of edits in the editor.
 
-**Advanced → Face → Adjust expression** controls the transient pose. Face presets contain no expression values. A face change keeps the current expression, and Neutral clears it. Reset face changes only identity settings and their face link. The authored source retains its slight smile. In v15, zero mouth curve is the neutral baseline. To translate a v13 mouth curve to v15, add 0.37 and clamp to the slider range.
+**Advanced → Face → Adjust expression** controls the transient pose. Face presets contain no expression values. A face change keeps the current expression, and Neutral clears it. Reset face changes only identity settings and their face link. The authored source retains its slight smile. In v16, zero mouth curve is the neutral baseline. To translate a v13 mouth curve to v16, add 0.37 and clamp to the slider range.
 
 **Neutral character JSON** omits the eight expression channels. **Expression JSON** contains only those channels. Merge the two JSON objects to apply an expression to another character. Full JSON and Blender copies preserve the current pose. `mouth_curve`, `eye_action` and `brow_knit` are signed. `mouth_open`, `lip_round`, `blink`, `brow_drop` and `brow_raise` run from 0 to 1. All eight default to zero.
 
-The separate Traveler Blender copy includes the bob as a removable collection parented to the head bone. It is a fixed hairstyle study. To rebuild and verify it from the neutral v15 file, run the following commands from the repository root.
+The separate Traveler Blender copy includes the bob as a removable collection parented to the head bone. It is a fixed hairstyle study. To rebuild and verify it from the neutral v16 file, run the following commands from the repository root.
 
 ```sh
 node native/bob-export.mjs
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/traveler_blend.py -- cartographer
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/traveler_blend.py -- cartographer
 # Optional Hair 01 variation after fitting the pack
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/traveler_blend.py -- traveler --hair toigo_curled_under_bob_with_bangs
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/traveler_blend.py
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/expression_check.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/traveler_blend.py -- traveler --hair toigo_curled_under_bob_with_bangs
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/traveler_blend.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/expression_check.py
 # Requires a local Traveler reference image
 node native/traveler-review.mjs
 ```
 
-## Body-part controls in v15
+## Body-part controls in v16
 
-[Simple](http://127.0.0.1:8766/#simple) groups sliders by body part. Height and body frame remain available in both modes. The local Blender file is `.local/native/Animatric-Lucielle-v15.blend`.
+[Simple](http://127.0.0.1:8766/#simple) groups sliders by body part. Height and body frame remain available in both modes. The local Blender file is `.local/native/Animatric-Lucielle-v16.blend`.
 
 **Breast size** and **Breast diameter** are directly accessible. Expand **Breast and nipple details** for cleavage, nipple size, projection and rotation. Moving Breast size disables **Follow body frame for breast size** so the native size stays fixed when changing frames. In Blender or JSON, set `link_chest` to 0 to use `chest` directly. The default of 1 preserves the frame adjustment for older presets.
 
-**Natural waist fullness** straightens the sides between the hips and ribs. The broad end of Build increases it, with less correction on the already straighter masculine frame. The original waist width and depth settings remain available in Advanced.
+**Waist fullness** straightens the sides between the hips and ribs. The broad end of Build increases it, with less correction on the already straighter masculine frame. The original waist width and depth settings remain available in Advanced.
 
 Expand **Linked controls** below the body parts for these optional adjustments.
 
@@ -167,12 +175,13 @@ Each key in the JSON is optional. Unspecified fields use the 170 cm preset. Read
 ## Checks
 
 ```sh
-blender -b -Y .local/native/source.blend --python-exit-code 1 -P native/run.py -- --test --save "$PWD/.local/native/Animatric-Lucielle-v15.blend"
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/coverage_check.py
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/reopen.py
+blender -b -Y .local/native/source.blend --python-exit-code 1 -P native/run.py -- --test --save "$PWD/.local/native/Animatric-Lucielle-v16.blend"
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/waist_check.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/coverage_check.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/reopen.py
 # These two checks require the optional donor
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/graft_check.py
-blender -b -Y .local/native/Animatric-Lucielle-v15.blend --python-exit-code 1 -P native/seam_check.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/graft_check.py
+blender -b -Y .local/native/Animatric-Lucielle-v16.blend --python-exit-code 1 -P native/seam_check.py
 node native/coverage-review.mjs
 node native/duo-review.mjs
 node native/hair-review.mjs

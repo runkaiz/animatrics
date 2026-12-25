@@ -158,7 +158,7 @@ function hairMaterial(tone){
  }
  function normals(){
    // The lid tint follows the moving eyelid instead of staying on the brow.
-   lid.value=190-geometry.Face.attributes.position.getY(819)-7
+   lid.value=190-geometry.Face.attributes.position.getY(meta.face.upper??819)-7
  for(const g of Object.values(geometry))g.computeVertexNormals()
  for(const [i,part,j] of meta.seams){
    const a=geometry.Scalp.attributes.normal,b=geometry[part].attributes.normal

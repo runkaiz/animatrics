@@ -1,4 +1,4 @@
-"""Save a character study with removable bone-parented hair on the neutral v15 rig."""
+"""Save a character study with removable bone-parented hair on the neutral v16 rig."""
 import sys,json,bpy,numpy as np
 from pathlib import Path
 from mathutils import Matrix
@@ -21,7 +21,9 @@ for name in ['Hair','Bangs']:
     obj.hide_set(True)
     obj.hide_render=True
 v=world(bpy.data.objects['Lucielle.Face'])
-eye=float(v[3982:,2].mean())
+from face import face_indices
+_,_,first_iris=face_indices(bpy.data.objects['Lucielle.Face'])
+eye=float(v[first_iris:,2].mean())
 scale=86/(eye-float(v[:,2].min()))
 parts=json.loads((folder/'locks.json').read_text())
 suffix=''
@@ -71,4 +73,4 @@ for piece in parts:
     mesh.materials.append(palette[shade])
 bpy.context.view_layer.update()
 assert np.max(abs(world(obj)-verts))<1e-5
-bpy.ops.wm.save_as_mainfile(filepath=str(CACHE/('Animatric-'+title+suffix+'-v15.blend')),copy=True,compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(CACHE/('Animatric-'+title+suffix+'-v16.blend')),copy=True,compress=True)

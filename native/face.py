@@ -111,7 +111,8 @@ def install(model,coords):
     model.ctrl.update_tag()
     import bpy
     bpy.context.view_layer.update()
-    style=np.array(details(model)['style'])
+    face_info=details(model)
+    style=np.array(face_info['style'])
     iris=style==3
     for name in ('Face','Body','Scalp','HumanEars','Bangs','Hair'):
         o=model.parts[name]
@@ -186,8 +187,40 @@ def install(model,coords):
     model.ctrl.update_tag()
     bpy.context.view_layer.update()
 
+    # The source has a second ink arc and a raised accent on each upper
+    # eyelid. Mask those disconnected islands after evaluating all keys.
+    # The original vertex order and facial animation data stay editable.
+    obj=parts['Face']
+    excluded=face_info.pop('lashOverlay')
+    group=obj.vertex_groups.new(name='Animatric.LashOverlay')
+    group.add(excluded,1.,'REPLACE')
+    modifier=obj.modifiers.new('Single upper lash','MASK')
+    modifier.vertex_group=group.name
+    modifier.invert_vertex_group=True
+    keep=np.ones(len(style),dtype=bool)
+    keep[excluded]=False
+    remap=keep.cumsum()-1
+    assert keep[[819,187,3982]].all()
+    for i,n,j in model.seams:
+        if n=='Face':assert keep[j]
+    model.seams=[(i,n,int(remap[j]) if n=='Face' else j) for i,n,j in model.seams]
+    model.original['Face']=rest_face=model.original['Face'][keep]
+    model.face_info=dict(style=style[keep].tolist(),
+                         uv=np.reshape(face_info['uv'],(-1,2))[keep].ravel().tolist(),
+                         upper=int(remap[819]),lower=int(remap[187]))
+    bpy.context.view_layer.update()
+    assert len(world(obj))==len(rest_face)
+
+def face_indices(obj):
+    # Blender's mask retains the relative order of nonmasked points.
+    group=obj.vertex_groups.get('Animatric.LashOverlay')
+    if group is None:return 819,187,3982
+    keep=np.array([not any(g.group==group.index for g in v.groups) for v in obj.data.vertices])
+    return tuple(map(int,(keep.cumsum()-1)[[819,187,3982]]))
+
 def details(model):
     """Classify separate ink, brow and eye islands in the packed face mesh."""
+    if hasattr(model,"face_info"):return model.face_info
     mesh=model.parts['Face'].data
     from collections import defaultdict
     neighbors=defaultdict(set)
@@ -197,6 +230,7 @@ def details(model):
         neighbors[j].add(i)
     style=np.zeros(len(mesh.vertices),dtype=int)
     rest=model.original['Face']
+    overlay=[]
     while neighbors:
         todo=[next(iter(neighbors))]
         seen=set()
@@ -207,6 +241,7 @@ def details(model):
             todo.extend(neighbors.pop(i))
         ids=sorted(seen)
         first=ids[0]
+        if first in (211,247,462,498,3690,3721):overlay.extend(ids)
         if first>=3982:style[ids]=3
         elif first in (3850,3853,3907,3912,3947) or (3800<first<3982 and rest[ids,2].mean()>1.195):
             style[ids]=2
@@ -216,4 +251,5 @@ def details(model):
     uv=np.zeros((len(mesh.vertices),2))
     for loop in mesh.loops:
         uv[loop.vertex_index]=mesh.uv_layers['UV_Edit'].data[loop.index].uv
-    return {'style':style.tolist(),'uv':uv.round(6).ravel().tolist()}
+    assert len(overlay)==178 and np.all(style[overlay]==1)
+    return {'lashOverlay':overlay,'style':style.tolist(),'uv':uv.round(6).ravel().tolist()}

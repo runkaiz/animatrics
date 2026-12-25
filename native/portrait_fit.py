@@ -20,7 +20,7 @@ nose=point((0,-.060,1.189))
 lip=style==4
 iris=(style==3)&(x>0)
 # Center lid landmarks in the source topology. Exclude decorative spikes.
-upper,lower=819,187
+upper,lower=details(model)['upper'],details(model)['lower']
 assert abs(x[upper]-x[lower])<.002 and z[upper]>z[lower]
 chin=z.argmin()
 def measure(p):

@@ -48,9 +48,11 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 #coverage{align-items:center;justify-content:space-between;font-size:13px;border-bottom:1px solid #dbe5e0;padding-bottom:5px}
 #coverage label{margin:4px 0}
 #coverage button{font-weight:600;padding:6px 10px}
+#centimeters{position:absolute;inset:0;pointer-events:none}
+#centimeters i{position:absolute;right:16px;border-top:1px solid #8baba5;text-align:right;width:10%;font:11px ui-monospace,monospace;color:#466964;white-space:nowrap}
 </style>
 <script type="importmap">{"imports":{"three":"/three.js"}}</script>
-<main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><header><div><small>L U C I E L L E</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
+<main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><div id="centimeters" aria-hidden="true"></div><header><div><small>L U C I E L L E</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
 <aside><h1>Animatric</h1><div id="status">Connecting to Blender…</div>
 <section><button id="reset">170 cm preset</button><button id="source">As authored</button><a href="/duo" target="_blank" rel="noopener">Hair</a></section>
 <section id="mode" hidden><button id="simple">Simple</button><button id="advanced">Advanced</button></section>
