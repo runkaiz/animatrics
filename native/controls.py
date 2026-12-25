@@ -1,11 +1,13 @@
 """Control groups for the packaged Animatrics rig."""
 GROUPS={
-    'Shoulders and arms':{
-        'shoulder_span':'Shoulder span','slope':'Shoulder slope','deltoid':'Deltoid fullness',
+    'Neck and shoulders':{
+        'neck':'Neck thickness',
+        'shoulder_span':'Shoulder span','slope':'Shoulder slope','deltoid':'Deltoid fullness'},
+    'Arms':{
         'upper_arm':'Upper arm fullness','definition':'Upper arm muscle','elbow':'Elbow width',
         'forearm':'Forearm fullness','wrist':'Wrist width'},
     'Torso and seat':{
-        'neck':'Neck thickness','ribs':'Rib width','waist':'Waist width','waist_depth':'Waist depth',
+        'ribs':'Rib width','waist':'Waist width','waist_depth':'Waist depth',
         'waist_fill':'Waist fullness',
         'seat_width':'Glute width','seat_height':'Glute height','lift':'Glute lift'},
     'Legs':{'thigh_taper':'Thigh taper','knee':'Knee width','calf_taper':'Calf taper','ankle':'Ankle width'}
@@ -80,7 +82,7 @@ def fields(ctrl):
     """Read the actual ranges and labels from the saved, rigged model."""
     groups={'height':'Proportions','heads':'Proportions','masculinity':'Proportions',
             'face_frame':'Face shape','link_face':'Pose','link_chest':'Pose','barefoot':'Pose',
-            'show_genitals':'Visibility','show_nipples':'Visibility','male_anatomy':'Anatomy'}
+            'show_genitals':'Anatomy','show_nipples':'Anatomy','male_anatomy':'Anatomy'}
     for group,keys in (GROUPS|FACE_GROUPS).items():
         groups.update(dict.fromkeys(keys,group))
     for group,keys in [('Breasts',('chest','diameter','cleavage','nipple','nipple_projection','nipple_angle')),
@@ -91,7 +93,7 @@ def fields(ctrl):
     for name in ctrl.keys():
         props=ctrl.id_properties_ui(name).as_dict()
         group=groups[name]
-        step=1 if group in ('Skeleton','Anatomy','Visibility','Pose') else .1 if name=='height' else .01
+        step=1 if group in ('Skeleton','Anatomy','Pose') else .1 if name=='height' else .01
         result[name]=dict(label=props['description'],group=group,min=props['min'],max=props['max'],
                           default=props['default'],step=step)
     return result

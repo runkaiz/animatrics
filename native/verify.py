@@ -62,7 +62,29 @@ def check_mouth(model):
     model.set({})
     print('Open mouth depth and interior colors passed')
 
+def check_neck(model):
+    # Sample the middle and upper neck on the default 170 cm frame.
+    for i, body in enumerate(model.surfaces):
+        keys = body.data.shape_keys.key_blocks
+        assert keys['Animatrics.Nape'].value == 1
+        previous = None
+        for neck in (-1, 0, 1):
+            model.set(dict(neck=neck, male_anatomy=i % model.base_count,
+                           show_genitals=1, show_nipples=int(i < model.base_count)))
+            data = model.capture()
+            assert report(model, data)['ok'], (i, neck)
+            x, y, z = data['Body'].T
+            sides = (y >= .010) & (y <= .070)
+            widths = np.array([np.ptp(x[sides & (abs(z - h) < .003)]) for h in (1.405, 1.418)])
+            if previous is not None:
+                assert np.all(widths > previous + .010), (i, neck, widths)
+            previous = widths
+    model.set({})
+    print('Middle and upper neck deformation passed on all eight body surfaces')
+
+
 def check(model):
+    check_neck(model)
     check_face_rim(model)
     check_mouth(model)
     assert len(model.fields)==104 and len(model.surfaces)==8

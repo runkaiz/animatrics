@@ -30,3 +30,27 @@ To verify another exported GLB, keep the matching report beside it and run the f
 ```sh
 blender -b --factory-startup -Y --python-exit-code 1 -P native/reopen.py -- path/to/model.glb
 ```
+
+## Maintaining the shared engine
+
+- Edit shape keys, rig drivers and body surfaces in `base/Animatrics-Base.blend`. Both editors open it directly. Save the neutral character with hidden anatomy as the default.
+- Put shared model behavior in `model.py`, control groups and expression presets in `controls.py`, and document validation in `spec.py`. The shared `editor.py` module loads the rig, assembles the control catalog, reads linked values and handles Blender copies. `portable.py` exports GLB.
+- Keep HTTP and browser preview packing in `server.py`. The Mac adapter in `../macos/worker.py` handles private process messages and packs buffers for Metal. The Mac build copies the shared Python files and model into the bundle.
+
+After editing the rig, regenerate the GLB and its report from the repository root, then verify the base files.
+
+```sh
+blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- --glb base/Animatrics-Base.glb
+npm test
+```
+
+After changing shared code or assets, rebuild the Mac app and restart the browser server with `npm start`. With the server running, run these checks in a second terminal.
+
+```sh
+./macos/build.sh
+./macos/test.sh
+npm run test:editor
+python3 macos/tests/parity.py
+```
+
+The last check compares the control catalog and every preview vertex between the running browser server and the bundled Mac worker at minimum, neutral and maximum neck thickness on each body variant.

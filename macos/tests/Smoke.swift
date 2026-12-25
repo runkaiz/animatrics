@@ -3,32 +3,19 @@ import SceneKit
 
 @main
 struct Smoke {
-    // Sample the sides of the default 170 cm rig below the jaw in Blender space.
-    static func neckWidth(_ frame: Frame, at height: Float) -> Float {
-        let positions = frame.vertices.contents().assumingMemoryBound(to: Float.self)
-        var left = Float.infinity
-        var right = -Float.infinity
-        for i in stride(from: 0, to: frame.header.count * 3, by: 3) {
-            guard abs(positions[i + 2] - height) < 0.003,
-                  (0.010...0.070).contains(positions[i + 1]) else { continue }
-            left = min(left, positions[i])
-            right = max(right, positions[i])
-        }
-        precondition(right > left, "Missing neck cross section")
-        return right - left
-    }
-
     static func main() async throws {
         let engine = Engine()
         do {
             let bundle = URL(fileURLWithPath: CommandLine.arguments[1])
             let catalog = try await engine.start(bundle: bundle)
+            precondition(catalog.faces["Traveler"]?["link_face"] == 0)
+            precondition(catalog.faces["Cartographer"]?["blink"] == nil)
             var file = catalog.initial
             let groups = Set(ControlSidebar.sections.flatMap { $0.1 })
             for (key, field) in catalog.fields {
-                precondition(groups.contains(ControlSidebar.group(for: key, field: field)), key)
+                precondition(groups.contains(field.group), key)
             }
-            precondition(ControlSidebar.group(for: "neck", field: catalog.fields["neck"]!) == "Neck and shoulders")
+            precondition(catalog.fields["neck"]?.group == "Neck and shoulders")
             let report = try await engine.measure(file)
             precondition(report.ok)
             var linked = file
@@ -54,22 +41,6 @@ struct Smoke {
                 let variant = try await engine.preview(edited)
                 precondition(variant.surface !== previous.surface)
                 previous = variant
-                for nipples in [0.0, 1.0] {
-                    var shape = edited
-                    shape.controls["show_nipples"] = nipples
-                    var previousWidths: [Float] = []
-                    for thickness in [-1.0, 0.0, 1.0] {
-                        shape.controls["neck"] = thickness
-                        let preview = try await engine.preview(shape)
-                        let widths = [Float(1.405), 1.418].map { neckWidth(preview, at: $0) }
-                        for (old, new) in zip(previousWidths, widths) {
-                            precondition(new > old + 0.010, "Insufficient middle or upper neck response")
-                        }
-                        previousWidths = widths
-                        let measurements = try await engine.measure(shape)
-                        precondition(measurements.ok, "Neck adjustment opened the head seam")
-                    }
-                }
             }
             file.controls["height"] = 165
             file.visibility["ears"] = false

@@ -3,9 +3,16 @@ import sys,json
 from pathlib import Path
 import bpy,numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from model import CREDIT,world,Model
+from model import BASE,CREDIT,mesh,world,Model
 
 def check(path):
+    base_body = None
+    if path == BASE.with_suffix('.glb'):
+        bpy.ops.wm.open_mainfile(filepath=str(BASE), load_ui=False, use_scripts=False)
+        source = Model().parts['Body']
+        # GLB only carries vertices referenced by polygons.
+        used = np.unique([loop.vertex_index for loop in mesh(source).data.loops])
+        base_body = world(source)[used]
     payload=path.read_bytes()
     assert payload[:4]==b'glTF'
     doc=json.loads(payload[20:20+int.from_bytes(payload[12:16],'little')])
@@ -47,6 +54,16 @@ def check(path):
     bpy.context.view_layer.update()
     body=bpy.data.objects['Body']
     rest=world(body)
+    if base_body is not None:
+        # glTF can reorder and split vertices at UV or material boundaries.
+        from mathutils.kdtree import KDTree
+        tree = KDTree(len(rest))
+        for i, point in enumerate(rest):
+            tree.insert(point, i)
+        tree.balance()
+        error = max(tree.find(point)[2] for point in base_body)
+        assert error < 1e-5, ('Stale base GLB geometry', error)
+        print('Base GLB matches the Blender body within 0.01 mm')
     h,head,_=Model.dimensions({'Body':rest,'Face':world(face),'Scalp':world(bpy.data.objects['Scalp'])})
     assert abs(h*100-info['measurements']['heightCm'])<.04
     assert abs(h/head-info['measurements']['heads'])<.003

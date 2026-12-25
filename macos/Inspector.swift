@@ -10,14 +10,6 @@ struct ControlSidebar: View {
         ("Appearance", ["Materials"])
     ]
 
-    static func group(for key: String, field: Catalog.Field) -> String {
-        switch key {
-        case "neck", "shoulder_span", "slope", "deltoid": return "Neck and shoulders"
-        case "show_genitals", "show_nipples": return "Anatomy"
-        default: return field.group == "Shoulders and arms" ? "Arms" : field.group
-        }
-    }
-
     static func title(_ group: String) -> String {
         group == "Linked" ? "Linked adjustments" : group
     }
@@ -47,7 +39,7 @@ struct Inspector: View {
 
     private var keys: [String] {
         catalog.fields.compactMap { key, field in
-            ControlSidebar.group(for: key, field: field) == group ? key : nil
+            field.group == group ? key : nil
         }.sorted {
             catalog.fields[$0]!.label < catalog.fields[$1]!.label
         }
@@ -133,11 +125,8 @@ struct Inspector: View {
     }
 
     private func applyFace(_ name: String) {
-        file.controls["link_face"] = 0
-        file.controls["facial_structure"] = 0
-        for (key, field) in catalog.fields where ControlSidebar.face.contains(field.group) {
-            file.controls[key] = catalog.faces[name]?[key] ?? catalog.initial.controls[key]
-        }
+        guard let preset = catalog.faces[name] else { return }
+        file.controls.merge(preset) { _, value in value }
         angle = .head
     }
 

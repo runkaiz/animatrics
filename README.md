@@ -16,6 +16,12 @@ The default character stands 170 cm tall at 5.75 heads. The Blender file include
 
 The model and rig are an adaptation of Lucielle V1.2, distributed under [CC BY 4.0](base/LICENSE.md). See [credits and changes](ASSETS.md).
 
+## Shared character engine
+
+The [Blender model](base/Animatrics-Base.blend) is the source for both editors and the downloadable GLB. All eight body variants include the editable `Animatrics.Nape` correction and the extended neck thickness control. The GLB contains the neutral result.
+
+The Mac and browser editors use the same Python engine for rig evaluation, presets, character settings, measurements and exports. SwiftUI and SceneKit provide the Mac interface. The browser uses HTML and Three.js. See [maintaining the shared engine](native/README.md#maintaining-the-shared-engine) for the update and test workflow.
+
 ## Mac app
 
 Open `output/Animatrics.app` after building. The app works offline and can be moved as a single bundle. It includes the model and a private copy of Blender. The Mac running the app needs no separate Blender, Node.js, or Python installation.
@@ -32,7 +38,6 @@ The build targets the current Mac architecture and macOS 14 or later. The bundle
 - Drag the preview to orbit, right-drag to pan, scroll to zoom at the pointer, and use the toolbar to reframe. Inspect offers wireframe and model checks.
 - Select a group in the sidebar to see its controls in the right inspector. Try **Neck and shoulders** for neck thickness or **Face shape** for the Cartographer and Traveler preset buttons. Face presets preserve the expression.
 - **Anatomy** groups external anatomy choices and visibility switches. The smooth surface stays active until you enable genital detail. Nipple visibility is independent.
-- The Mac editor extends the neck thickness control up to the jaw and smooths the back of the neck with an editable `Animatrics.Nape` shape key on every body variant. Mac GLB and Blender exports include the correction. The source model is unchanged.
 - During a drag, the editor displays each completed Blender evaluation and skips superseded inputs. SceneKit renders with Metal, sharing vertex buffers with the CPU and reusing surface colors and triangles across shape edits.
 - Use ⌘O and ⌘S for shared character JSON. Export writes a GLB at the selected body detail or a Blender copy with the full editable rig. Save changes before closing.
 - The SceneKit preview uses shaded vertex colors. The browser editor also offers cel outlines, textured eyes, comparison views and rig guides.

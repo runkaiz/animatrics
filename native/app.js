@@ -14,7 +14,7 @@ scene.add(new T.HemisphereLight(0xfaffff,0xc2c9cc,1.68))
 for(const [x,y,z,color,power] of [[-3,5,4,0xfff8ed,2.1],[2,3,-3,0xc2c9ff,1.6]]){
  const light=new T.DirectionalLight(color,power);light.position.set(x,y,z);scene.add(light)
 }
-const faceGroups=['Skull','Face shape','Eyes and brows','Nose and mouth','Ears']
+let linkedValues={}
 const parts={},inputs={},state={},endpoints=[{},{}]
 let cached=''
 let faceMaterials
@@ -130,7 +130,8 @@ function post(url,spec=state){
  })
 }
 async function evaluate(spec){
- return new Float32Array(await (await post('/evaluate',spec)).arrayBuffer())
+ const response=await post('/evaluate',spec)
+ return {data:new Float32Array(await response.arrayBuffer()),linked:JSON.parse(response.headers.get('X-Linked'))}
 }
 function updateMeshes(collection,data,spec){
  const alt=(spec.show_genitals===0?meta.baseCount-1:Math.round(spec.male_anatomy))+
@@ -155,22 +156,6 @@ function updateMeshes(collection,data,spec){
  }
  blendRimNormals(collection,alt?(meta.variants?.[alt-1]??meta.alternate).seams:meta.seams)
 }
-// Match the native driver calculation without mutating the base settings.
-function linkedValues(){
- const delta={}
- for(const [key,link] of Object.entries(meta.links??{})){
-   const amount=state[key]??0
-   for(const [field,pair] of Object.entries(link.changes)){
-     delta[field]=(delta[field]??0)+Math.abs(amount)*pair[amount<0?0:1]
-   }
- }
- const result={}
- for(const [key,offset] of Object.entries(delta)){
-   const {min,max}=meta.fields[key]
-   result[key]=Math.max(min,Math.min(max,state[key]+offset))
- }
- return result
-}
 function updateLinked(){
  for(const button of $('moods').children){
    const preset=meta.expressions[button.textContent]
@@ -181,7 +166,7 @@ function updateLinked(){
  $('linkCount').textContent=count?count+' of 6 active':'All neutral'
  $('clearLinks').disabled=!count
  $('linkedNote').hidden=!count
- for(const [key,value] of Object.entries(linkedValues())){
+ for(const [key,value] of Object.entries(linkedValues)){
    const changed=Math.abs(value-state[key])>.000001
    const units=meta.fields[key].group==='Skeleton'?(key.endsWith('_width')?' mm':'%'):''
    const fmt=v=>Number(v.toFixed(3))+units
@@ -233,19 +218,24 @@ function mode(advanced){
  draw()
 }
 async function refresh(){
- updateLinked()
+ $('bake').disabled=true
  if(busy){pending=true;return}
  busy=true
  try{
    const spec={...state}
-   const data=await evaluate(spec)
+   const {data,linked}=await evaluate(spec)
+   if(!pending){
+     linkedValues=linked
+     updateLinked()
+     $('bake').disabled=false
+   }
    const previous=h,priorSpan=span
    h=data[0];span=data[1]
    updateMeshes(parts,data,spec)
    const signature=JSON.stringify({...spec,masculinity:null})
    if($('compare').checked&&cached!==signature){
      for(let i=0;i<2;i++){
-       const fixed=spec.masculinity===i?data:await evaluate({...spec,masculinity:i})
+       const fixed=spec.masculinity===i?data:(await evaluate({...spec,masculinity:i})).data
        updateMeshes(endpoints[i],fixed,spec)
      }
      cached=signature
@@ -321,6 +311,7 @@ function load(settings){
 }
 async function start(){
  meta=await (await fetch('/meta')).json()
+ const {faceGroups}=meta
  const indices=new Uint32Array(await (await fetch('/topology')).arrayBuffer())
  let start=0
  for(const {name,count,indices:n} of meta.parts){
@@ -371,7 +362,7 @@ async function start(){
  for(const name of Object.keys(views)){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>focus(name);$('views').append(b)
  }
- for(const group of ['Linked','Proportions','Breasts','Skeleton','Shoulders and arms','Torso and seat','Legs','Body shape',...faceGroups,'Expression']){
+ for(const group of ['Linked','Proportions','Breasts','Skeleton','Neck and shoulders','Arms','Torso and seat','Legs','Body shape',...faceGroups,'Expression']){
    const facial=faceGroups.includes(group)
    const holder=group==='Expression'?'expressionFields':group==='Linked'?'linkFields':group==='Skeleton'?'rigFields':facial?'faceFields':'fields'
    const title=document.createElement('h2');title.textContent=group;if(group!=='Linked'&&group!=='Expression')$(holder).append(title)
@@ -433,7 +424,7 @@ async function start(){
  }
  $('clearLinks').onclick=resetLinks
  $('bake').onclick=()=>{
-   for(const [key,value] of Object.entries(linkedValues()))display(key,value)
+   for(const [key,value] of Object.entries(linkedValues))display(key,value)
    resetLinks()
  }
  for(const button of document.querySelectorAll('[data-frame]')){
@@ -514,19 +505,18 @@ async function start(){
    button.onclick=()=>{setExpression(values);refresh()}
    $('moods').append(button)
  }
- $('loadCartographer').hidden=!meta.cartographer
- $('loadCartographer').onclick=()=>{applyIdentity(meta.cartographer);focus('Head')}
- $('loadTraveler').hidden=!meta.traveler
- $('loadTraveler').onclick=()=>{applyIdentity(meta.traveler);focus('Head')}
- function applyIdentity(preset){
-   display('link_face',Number(!preset))
+ $('loadCartographer').hidden=!meta.faces.Cartographer
+ $('loadCartographer').onclick=()=>{load(meta.faces.Cartographer);focus('Head')}
+ $('loadTraveler').hidden=!meta.faces.Traveler
+ $('loadTraveler').onclick=()=>{load(meta.faces.Traveler);focus('Head')}
+ $('faceReset').onclick=()=>{
+   display('link_face',1)
    display('facial_structure',0)
    for(const [key,field] of Object.entries(meta.fields)){
-     if(faceGroups.includes(field.group))display(key,preset?.[key]??field.default)
+     if(faceGroups.includes(field.group))display(key,field.default)
    }
    refresh()
  }
- $('faceReset').onclick=()=>applyIdentity(null)
  const resetShape=spec=>load({...spec,...(meta.baseCount?{show_genitals:state.show_genitals,show_nipples:state.show_nipples}:{})})
  $('reset').onclick=()=>resetShape(meta.default)
  $('barefoot').onchange=()=>{display('barefoot',Number($('barefoot').checked));refresh()}
@@ -563,10 +553,10 @@ async function start(){
      $('showRig').checked=true
      panel(false,true);focus('Front');return
    }
-   if(location.hash==='#cartographer'&&meta.cartographer){
+   if(location.hash==='#cartographer'&&meta.faces.Cartographer){
      panel(true);setExpression({});$('loadCartographer').click();$('tabs').scrollIntoView({block:'start'});return
    }
-   if(location.hash==='#traveler'&&meta.traveler){
+   if(location.hash==='#traveler'&&meta.faces.Traveler){
      panel(true);setExpression({});$('loadTraveler').click();$('tabs').scrollIntoView({block:'start'});return
    }
    if(['#face','#faces'].includes(location.hash)){
