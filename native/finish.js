@@ -1,5 +1,22 @@
 import * as T from 'three'
 
+// The face uses softer shadow thresholds than the rest of the head.
+// Match the scalp at the join, then fade back over three face edge loops.
+function rimWeights(geometry,seams){
+ const weights=new Float32Array(geometry.attributes.position.count)
+ for(const [,name,j] of seams)if(name==='Face')weights[j]=1
+ const ix=geometry.index.array
+ for(let step=1;step<=2;step++){
+   const prior=weights.slice()
+   for(let i=0;i<ix.length;i+=3){
+     const a=ix[i],b=ix[i+1],c=ix[i+2]
+     if(!prior[a]&&!prior[b]&&!prior[c])continue
+     for(const v of [a,b,c])if(!weights[v])weights[v]=1-step/3
+   }
+ }
+ return new T.BufferAttribute(weights,1)
+}
+
 // Per-vertex cheek masks follow the expression and identity warps.
 export function createFinish(meta,parts,endpoints,clay,draw){
  const $=id=>document.getElementById(id)
@@ -10,13 +27,14 @@ export function createFinish(meta,parts,endpoints,clay,draw){
  uniforms.line={value:appearance.outline}
  const shader=(code,attributes='')=>new T.ShaderMaterial({
    side:T.DoubleSide,uniforms,
-   vertexShader:`varying vec3 N; varying vec2 tex; varying float mask;
+   vertexShader:`varying vec3 N; varying vec2 tex; varying float mask,joinWeight;
      ${attributes}
      void main(){N=normalize(normalMatrix*normal); tex=uv;
        mask=${attributes?'flush':'0.'};
+       joinWeight=${attributes?'rim':'1.'};
        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
      }`,
-   fragmentShader:`varying vec3 N; varying vec2 tex; varying float mask;
+   fragmentShader:`varying vec3 N; varying vec2 tex; varying float mask,joinWeight;
      uniform vec3 skin,iris,blush,ink,brows;
      uniform float amount,line;
      void main(){
@@ -29,13 +47,14 @@ export function createFinish(meta,parts,endpoints,clay,draw){
  })
  const light=`
    float diffuse=dot(n,normalize(vec3(-.4,.69,.73)));
-   float sun=smoothstep(.08,.13,diffuse);
+   float threshold=mix(-.19,.08,smoothstep(0.,1.,joinWeight));
+   float sun=smoothstep(threshold,threshold+.05,diffuse);
    c*=mix(vec3(.69,.55,.56),vec3(1.),sun);
    float edge=1.-smoothstep(.0,.04+.19*line,abs(n.z));
    c=mix(c,ink,edge*line);
  `
  const body=shader(light)
- const skin=shader('c=mix(skin,blush,mask*amount);'+light.replace('.08,.13','-.19,-.12'),'attribute float flush;')
+ const skin=shader('c=mix(skin,blush,mask*amount);'+light,'attribute float flush,rim;')
  const eye=shader(`
    vec2 d=tex*2.-1.;
    c=iris*clamp(.95-.72*d.y,0.,1.65);
@@ -43,9 +62,16 @@ export function createFinish(meta,parts,endpoints,clay,draw){
    if(length(d+vec2(.34,-.32))<.18)c=vec3(1.);
  `)
  const painted=[skin,shader('c=ink;'),shader('c=vec3(.99,.977,.962);'),eye,shader('c=mix(ink,blush,.17);'),shader('c=brows;')]
- const faceClay=[...clay,clay[1]]
+ // Interior paint is attached to the moving mesh, including the tongue
+ // and teeth. Keep it independent of the skin and eye color controls.
+ const mouth=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ painted.push(mouth)
+ const faceClay=[...clay,clay[1],mouth]
+ const rim=rimWeights(parts.Face.geometry,meta.seams)
  for(const ref of [parts,...endpoints]){
    const g=ref.Face.geometry
+   g.setAttribute('rim',rim)
+   g.setAttribute('color',new T.Float32BufferAttribute(meta.paint.mouth,3))
    g.setAttribute('flush',new T.Float32BufferAttribute(meta.paint.flush,1))
 
    for(const k of ['Body','Scalp','HumanEars'])ref[k].userData.clay=ref[k].material
@@ -61,7 +87,7 @@ export function createFinish(meta,parts,endpoints,clay,draw){
      const uv=ref.Face.geometry.attributes.uv
      uv.array.set(cel?meta.paint.irisUV:meta.face.uv)
      uv.needsUpdate=true
-     ref.Face.material=$('ink').checked?list:list[0]
+     ref.Face.material=$('ink').checked?list:list.map(mat=>mat===mouth?mouth:list[0])
      for(const mat of [...list,...Object.values(ref).flatMap(m=>m.material)])mat.wireframe=$('wire').checked
    }
    $('finish').value=appearance.finish

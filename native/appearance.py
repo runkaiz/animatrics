@@ -24,6 +24,9 @@ def colors(m,name,count,palette):
         result[style==2]=rgb('#fffcf9')
         result[style==4]=rgb(palette['ink'])
         result[style==3]=rgb(palette['iris'])
+    if name=='Face':
+        inside=np.asarray(m.face_info['style'])==6
+        result[inside]=np.asarray(m.paint['mouth']).reshape(-1,3)[inside]
     return np.column_stack([np.clip(result,0,1),np.ones(count)]).astype('f')
 
 def iris_material(palette):

@@ -7,7 +7,64 @@ from controls import FIELDS,PRESETS
 from model import mesh,world
 from spec import report
 
+def check_face_rim(model):
+    # Coincident vertices on the internal cap can pass a distance check
+    # while their triangle normals point back into the skull. Every rim
+    # edge must instead follow an actual edge of the outer face.
+    model.set({})
+    face=mesh(model.parts['Face']).data
+    scalp=mesh(model.parts['Scalp']).data
+    edges={e.key for e in face.edges}
+    pairs={i:j for i,name,j in model.seams if name=='Face'}
+    assert len(pairs)==46
+    for seams in model.surface_seams:
+        assert {i:j for i,name,j in seams if name=='Face'}==pairs
+    for a,b in (e.vertices for e in scalp.edges):
+        if a in pairs and b in pairs:
+            assert tuple(sorted((pairs[a],pairs[b]))) in edges,(a,b)
+    # Verify the custom normals stored in the packaged Blender asset.
+    normals={loop.vertex_index:scalp.corner_normals[loop.index].vector.copy()
+             for loop in scalp.loops if loop.vertex_index in pairs}
+    for i,j in pairs.items():
+        assert normals[i].dot(face.vertices[j].normal)>.999,(i,j)
+    for key in ('mouth_open','lip_round','blink'):
+        model.set({key:1.})
+        assert report(model)['ok'],key
+    model.set({})
+    print('Face and scalp rim topology, normals and expression seams passed')
+
+def check_mouth(model):
+    from mathutils.bvhtree import BVHTree
+    from appearance import colors
+    from spec import DEFAULTS
+    face=model.parts['Face']
+    style=np.asarray(model.face_info['style'])
+    center=world(face)[style==4].mean(axis=0)
+    model.set({'mouth_open':1.})
+    geo=mesh(face).data
+    points=world(face)
+    polygons=[tuple(poly.vertices) for poly in geo.polygons]
+    tree=BVHTree.FromPolygons(points,polygons)
+    paint=colors(model,'Face',len(points),DEFAULTS)
+    # Cast through the lip opening at the tongue, rear wall and upper teeth.
+    for height,role,minimum in [(0,'tongue',.01),(.002,'cavity',.04),(.004,'teeth',-.01)]:
+        origin=center+[.00045,-.08,height]
+        point,_,index,_=tree.ray_cast(origin,(0,1,0))
+        assert index is not None and point.y-center[1]>minimum,role
+        group=face.vertex_groups['Mouth.'+role].index
+        for i in polygons[index]:
+            assert style[i]==6 and any(g.group==group for g in geo.vertices[i].groups)
+            assert np.allclose(geo.color_attributes['AnimatricsPaint'].data[i].color,paint[i],atol=1e-5)
+        red,green,blue,_=paint[polygons[index][0]]
+        if role=='cavity':assert red<.2 and green<.05
+        if role=='tongue':assert red>.25 and green<.35
+        if role=='teeth':assert min(red,green,blue)>.6
+    model.set({})
+    print('Open mouth depth and interior colors passed')
+
 def check(model):
+    check_face_rim(model)
+    check_mouth(model)
     assert len(model.fields)==104 and len(model.surfaces)==8
     assert not bpy.data.libraries and not bpy.data.texts
     assert not any(bpy.utils.blend_paths(absolute=False,packed=False))
