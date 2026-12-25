@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animatrics · RPG trial</title>
+<link rel="stylesheet" href="./studio.css">
+<main>
+<header><div><small>ANIMATRICS　/　RPG TRIAL</small><h1>Character workshop</h1></div>
+<nav><button>Idle</button><button>Walk</button><button>Rest pose</button></nav></header>
+<article>
+<section id="figures">
+<figure><canvas width="540" height="870"></canvas><figcaption>Custom · Live geometry</figcaption></figure>
+<figure><canvas width="540" height="870"></canvas><figcaption>Cartographer · GLB</figcaption></figure>
+</section>
+<aside>
+<h2>Custom character</h2>
+<div id="fields"></div>
+<label>Hairstyle<select id="hair"><option value="bob">Layered bob</option><option value="knot">Swept knot</option><option value="none">None</option></select></label>
+<div id="paints"></div>
+<button id="save">Save settings</button> <button id="reset">Reset</button>
+</aside>
+</article>
+<footer><section><label>Turn <input type="range" id="turn" min="-180" max="180" value="0"></label><label><input type="checkbox" id="skeleton"> Skeleton</label><label><input type="checkbox" id="smile"> Smile</label></section><output id="status">Loading…</output></footer>
+</main><script type="module" src="./demo.js"></script></html>

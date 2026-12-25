@@ -1,11 +1,16 @@
 {
   "name": "animatrics",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Local stylized 3D character and hair studies",
   "scripts": {
     "start": "node gallery/serve.mjs",
     "test": "node gallery/test.mjs",
-    "hair": "node native/bob-export.mjs"
+    "hair": "node native/bob-export.mjs",
+    "trial": "node rpg/build.mjs && node .local/rpg/serve.mjs",
+    "trial:build": "node rpg/build.mjs",
+    "trial:test": "node rpg/test.mjs",
+    "trial:export": "node rpg/export.mjs",
+    "docs:images": "node docs/screenshots.mjs"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +19,8 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "three-weave": "npm:three@0.180.0"
   },
   "private": true,
   "license": "UNLICENSED",

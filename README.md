@@ -1,6 +1,25 @@
 # Animatrics
 
-A local studio for stylized 3D characters. Try the hair gallery with the two built-in hairstyles, or connect a compatible Blender rig to edit proportions, compare heads, and pose expressions.
+Build stylized characters, swap hairstyles and test skeletal animation. The RPG workshop and hair gallery run locally with Node.js 20 or newer. The Blender editor uses a separately supplied character rig.
+
+![The Traveler, a three-quarter clay view of her head, and the Cartographer rendered by the native editor](docs/images/characters.png)
+
+*Native Blender studies, shown in the browser. The portable trial below uses simpler, independently generated meshes.*
+
+## Try the RPG workshop
+
+```sh
+git clone https://github.com/runkaiz/animatrics.git
+cd animatrics
+npm ci
+npm run trial
+```
+
+Open [the workshop](http://127.0.0.1:8780/). Change the left character’s stature, proportions, hair and colors. Select Walk and turn on Skeleton. The live character and the imported Cartographer use the same animation clips on a 55-bone rig.
+
+![Character workshop showing two clothed figures with skeleton guides and customization sliders](docs/images/workshop.png)
+
+**Taking it into another project?** Run `npm run trial:build` and copy the contents of `.local/rpg/`. Each of the two figures has an uncompressed glTF 2.0 GLB under 1.5 MiB, a PNG palette and a JSON rig manifest. The [integration guide](rpg/README.md) covers Three.js r180, the single WebGL2 canvas, same-origin hosting, custom settings and headless Blender validation.
 
 ## Start the hair gallery
 
@@ -12,6 +31,8 @@ npm start
 ```
 
 Open [the gallery](http://127.0.0.1:8770/). Switch between the Traveler’s layered bob and the Cartographer’s swept knot. Drag to orbit, scroll to zoom, or turn on the wireframe to inspect the tapered locks. Both hairstyles and the display form are generated locally. No external model is needed.
+
+![The swept knot in the standalone hair gallery, with color and wireframe controls](docs/images/gallery.png)
 
 Run `npm test` with Google Chrome installed to check the geometry and exercise the gallery in a headless browser. Use `npm run hair` to write the built-in hairstyle meshes to `.local/`.
 
@@ -33,6 +54,8 @@ The gallery displays the author, pack, and license for each selection. Keep the 
 
 The [native adapter](native/README.md) requires a separately obtained Lucielle V1.2 packed Blender model with the expected vertex order, rig and shape keys. Tested with Blender 5.3.1. The full editor includes optional adult anatomical detail.
 
+![Traveler holding the same identity through neutral, smile, concern, surprise and blink expressions](docs/images/expressions.png)
+
 Once the trusted input is in `.local/native/source.blend`, start the editor with the following command.
 
 ```sh
@@ -48,4 +71,4 @@ The Blender files are editable authoring copies. Hidden geometry and materials r
 
 ## Repository scope
 
-The repository contains the gallery, native adapter, original procedural hairstyles, settings, and checks. Blender models, donor geometry, reference artwork, external asset packs, generated outputs, and legacy fitting experiments are excluded. The project is a prototype. It does not yet include a game-runtime skeleton or an engine exporter.
+This repository includes the two browser demos, the native adapter, original geometry generators, settings and checks. Private Blender files, donor geometry, reference artwork and downloaded packs are excluded. The portable workshop exports its own clothed characters. Exporting the native Blender character to a reduced runtime rig is still separate work.
