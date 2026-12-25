@@ -6,7 +6,6 @@ from controls import fields
 
 ROOT=Path(__file__).resolve().parents[1]
 CACHE=ROOT/'.local/native'
-CACHE.mkdir(exist_ok=True,parents=True)
 BASE=ROOT/'base'/'Animatrics-Base.blend'
 CREDIT='Animatrics Base · adapted from Lucielle V1.2 by Animatrics · https://github.com/runkaiz/animatrics · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/'
 

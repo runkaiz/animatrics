@@ -14,6 +14,7 @@ class LocalServer(HTTPServer):
         return sock,addr
 
 def serve(model,port=8766):
+    CACHE.mkdir(exist_ok=True,parents=True)
     host=f'127.0.0.1:{port}'
     three=ROOT/'node_modules/three'
     directory=Path(__file__).parent
