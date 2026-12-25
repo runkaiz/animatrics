@@ -20,6 +20,20 @@ let cached=''
 let faceMaterials
 let meta,h=1.7,span=h/5.75,view='Front',busy=false,pending=false
 const views={Front:[0,0],Side:[90,0],Back:[180,0],Head:[0,0],Profile:[90,0],Nape:[180,0],'Shoulder':[30,0],Rear:[180,0],Top:[180,78],Below:[32,-65]}
+function blendRimNormals(parts,seams){
+ const a=new T.Vector3(),b=new T.Vector3()
+ const scalp=parts.Scalp.geometry.attributes.normal
+ for(const [i,name,j] of seams){
+   const rim=parts[name].geometry.attributes.normal
+   a.fromBufferAttribute(rim,j)
+   b.fromBufferAttribute(scalp,i)
+   a.add(b).normalize()
+   scalp.setXYZ(i,a.x,a.y,a.z)
+   rim.setXYZ(j,a.x,a.y,a.z)
+   rim.needsUpdate=true
+ }
+ scalp.needsUpdate=true
+}
 const jointSets=new Map()
 const chains=[[0,1,2],[3,1,11],[3,4,5,10],[11,12,13,18],[6,0,14],[6,7,8,9],[14,15,16,17]]
 function guides(collection,cam,start,width,height){
@@ -119,6 +133,9 @@ async function evaluate(spec){
  return new Float32Array(await (await post('/evaluate',spec)).arrayBuffer())
 }
 function updateMeshes(collection,data,spec){
+ const alt=(spec.show_genitals===0?meta.baseCount-1:Math.round(spec.male_anatomy))+
+   (spec.show_nipples===0?meta.baseCount:0)
+ collection.Body.geometry=collection.Body.variants[Number(alt)]
  let offset=3
  for(const part of meta.parts){
    const geo=collection[part.name].geometry
@@ -136,7 +153,7 @@ function updateMeshes(collection,data,spec){
    jointSets.set(collection,points)
    if(collection===parts)measures(points)
  }
-
+ blendRimNormals(collection,alt?(meta.variants?.[alt-1]??meta.alternate).seams:meta.seams)
 }
 // Match the native driver calculation without mutating the base settings.
 function linkedValues(){
@@ -176,8 +193,7 @@ const partControls=[]
 function setupParts(){
  const sections=[
    ['Breasts',['chest','diameter','link_chest']],
-
-   ['Chest details',['cleavage','nipple','nipple_projection','nipple_angle'],true],
+   ['Breast and nipple details',['cleavage','nipple','nipple_projection','nipple_angle'],true],
    ['Waist and abdomen',['waist_fill','abdomen']],
    ['Hips and seat',['hip','glutes']],
    ['Shoulders and ribs',['shoulder_width','ribs']],
@@ -262,19 +278,6 @@ function display(key,value){
    $(key+'Out').value=(value>0?'+':'')+Math.round(value*100)+'%'
    return
  }
- if(key==='show_genitals'||key==='show_nipples'){
-   $(key).checked=!!value
-   const smooth=!state.show_genitals&&!state.show_nipples
-   $('sfw').setAttribute('aria-pressed',String(smooth))
-   $('sfw').classList.toggle('active',smooth)
-   for(const b of document.querySelectorAll('[data-anatomy]'))b.disabled=!state.show_genitals
-   for(const k of ['nipple','nipple_angle','nipple_projection'])inputs[k].disabled=!state.show_nipples
-   return
- }
- if(key==='male_anatomy'){
-   for(const b of document.querySelectorAll('[data-anatomy]'))b.classList.toggle('active',Number(b.dataset.anatomy)===value)
-   return
- }
  if(key==='link_chest'){
    $('link_chest').checked=!!value
    if(state.chest!==undefined)display('chest',state.chest)
@@ -287,12 +290,26 @@ function display(key,value){
  }
  if(key==='face_frame'&&state.link_face)value=state.masculinity
  if(key==='masculinity'&&state.link_face)display('face_frame',state.face_frame)
+ if(key==='show_genitals'||key==='show_nipples'){
+   $(key).checked=!!value
+   const sfw=!state.show_nipples&&!state.show_genitals
+   $('sfw').setAttribute('aria-pressed',String(sfw))
+   $('sfw').classList.toggle('active',sfw)
+   for(const b of document.querySelectorAll('[data-anatomy]'))b.disabled=!state.show_genitals
+   for(const k of ['nipple','nipple_angle','nipple_projection'])if(inputs[k])inputs[k].disabled=!state.show_nipples
+   return
+ }
+ if(key==='male_anatomy'){
+   for(const b of document.querySelectorAll('[data-anatomy]'))b.classList.toggle('active',Number(b.dataset.anatomy)===value)
+   return
+ }
+ if(key==='barefoot'){$('barefoot').checked=!!value;return}
  inputs[key].value=value
  $(key+'Out').value=key==='masculinity'?Math.round(value*100)+'%':value.toFixed(key==='height'?1:2)
  if(meta.fields[key].group==='Skeleton')$(key+'Out').value=(value>0?'+':'')+value+(key.endsWith('_width')?' mm':'%')
  if((key==='masculinity'||key==='chest')&&state.chest!==undefined){
    const m=state.masculinity
-   const actual=Math.max(-1,(1+state.chest)*(1-m*(state.link_chest??1))-1)
+   const actual=Math.max(-1,state.chest-1.45*m*(2-m)*(state.link_chest??1))
    inputs.chest.value=actual
    $('chestOut').value=m&&state.link_chest?state.chest.toFixed(2)+' → '+actual.toFixed(2):state.chest.toFixed(2)
  }
@@ -324,7 +341,7 @@ async function start(){
        code=k
      }
      const material=(color,map=null)=>new T.MeshBasicMaterial({color,map,side:T.DoubleSide})
-     faceMaterials=[mesh.material,material(0x193539),material(0xe9f3ed),material(0x784633),material(0x315555)]
+     faceMaterials=[mesh.material,material(0x193539),material(0xe9f3ed),material(0x834628),material(0x315555)]
      mesh.material=faceMaterials
    }
    mesh.rotation.x=-Math.PI/2
@@ -333,6 +350,23 @@ async function start(){
      const copy=ref[name]=mesh.clone()
      copy.geometry=geo.clone();copy.visible=false;scene.add(copy)
    }
+ }
+ for(const ref of [parts,...endpoints])ref.Body.variants=[ref.Body.geometry]
+ for(const variant of meta.variants??[meta.alternate]){
+   const triangles=indices.slice(start,start+variant.indices)
+   start+=variant.indices
+   for(const ref of [parts,...endpoints]){
+     const geo=new T.BufferGeometry()
+     geo.setAttribute('position',new T.BufferAttribute(new Float32Array(variant.count*3),3))
+     geo.setIndex(new T.BufferAttribute(triangles,1))
+     geo.computeVertexNormals()
+     ref.Body.variants.push(geo)
+   }
+ }
+ $('smoothBase').hidden=meta.fields.male_anatomy.max<3
+ $('alternateBody').hidden=meta.fields.male_anatomy.max<2
+ for(const button of document.querySelectorAll('[data-anatomy]')){
+   button.onclick=()=>{display('male_anatomy',Number(button.dataset.anatomy));refresh()}
  }
  for(const name of Object.keys(views)){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>focus(name);$('views').append(b)
@@ -377,16 +411,18 @@ async function start(){
    }
    setupParts()
  }
- const lastDetail={show_nipples:1,show_genitals:1}
- for(const id of Object.keys(lastDetail))$(id).onchange=()=>{display(id,Number($(id).checked));refresh()}
- for(const b of document.querySelectorAll('[data-anatomy]'))b.onclick=()=>{display('male_anatomy',Number(b.dataset.anatomy));refresh()}
- $('sfw').onclick=()=>{
-   const restore=!state.show_nipples&&!state.show_genitals
-   for(const k of Object.keys(lastDetail)){
-     if(!restore)lastDetail[k]=state[k]
-     display(k,restore?lastDetail[k]:0)
+ if(meta.baseCount){
+   $('coverage').hidden=false
+   let previous={show_nipples:1,show_genitals:1}
+   for(const id of Object.keys(previous))$(id).onchange=()=>{display(id,Number($(id).checked));refresh()}
+   $('sfw').onclick=()=>{
+     const restore=!state.show_nipples&&!state.show_genitals
+     for(const k of Object.keys(previous)){
+       if(!restore)previous[k]=state[k]
+       display(k,restore?previous[k]:0)
+     }
+     refresh()
    }
-   refresh()
  }
  $('mode').hidden=!meta.links
  $('simple').onclick=()=>mode(false)
@@ -463,7 +499,7 @@ async function start(){
        const m=report.measurements
        $('report').textContent=response.file?
          report.bones+' bones · '+Object.values(report.triangles).reduce((a,b)=>a+b,0).toLocaleString()+' triangles':
-         (report.ok?'Checks passed':report.errors.join(', '))+' · Height '+m.heightCm+' cm · Ground '+m.groundMm+' mm'
+         (report.ok?'Checks passed':report.errors.join(', '))+' · Head seam '+m.headSeamMm+' mm · Ground '+m.groundMm+' mm'
        if(response.file)$('file').textContent='Saved '+response.file
      }catch(error){$('report').textContent=error.message}
      finally{$(id).disabled=false}
@@ -481,7 +517,6 @@ async function start(){
  $('loadCartographer').hidden=!meta.cartographer
  $('loadCartographer').onclick=()=>{applyIdentity(meta.cartographer);focus('Head')}
  $('loadTraveler').hidden=!meta.traveler
- $('studyTraveler').hidden=!meta.reference
  $('loadTraveler').onclick=()=>{applyIdentity(meta.traveler);focus('Head')}
  function applyIdentity(preset){
    display('link_face',Number(!preset))
@@ -491,14 +526,10 @@ async function start(){
    }
    refresh()
  }
- for(const [name,preset] of Object.entries(meta.identities??{})){
-   const button=document.createElement('button')
-   button.textContent=name
-   button.onclick=()=>applyIdentity(preset)
-   $('identities').append(button)
- }
  $('faceReset').onclick=()=>applyIdentity(null)
- $('reset').onclick=()=>load(meta.default)
+ const resetShape=spec=>load({...spec,...(meta.baseCount?{show_genitals:state.show_genitals,show_nipples:state.show_nipples}:{})})
+ $('reset').onclick=()=>resetShape(meta.default)
+ $('barefoot').onchange=()=>{display('barefoot',Number($('barefoot').checked));refresh()}
  $('ears').onchange=()=>{parts.HumanEars.visible=$('ears').checked;draw()}
  $('wire').onchange=()=>{
    for(const mat of [...faceMaterials,...Object.values(parts).flatMap(p=>p.material)])mat.wireframe=$('wire').checked
@@ -524,10 +555,10 @@ async function start(){
  $('exprJSON').onclick=()=>saveJSON('animatric-expression.json',layer(true))
  orbit.addEventListener('change',draw)
  new ResizeObserver(resize).observe(main)
- resize();focus('Front');load(meta.default)
+ resize();focus('Front');load(location.hash==='#sfw'&&meta.baseCount?{...meta.default,show_nipples:0,show_genitals:0}:meta.default)
  function link(){
-   if(location.hash==='#sfw'){display('show_nipples',0);display('show_genitals',0);refresh()}
-   mode(['#advanced','#cartographer','#traveler','#skeleton','#face','#faces','#head','#profile','#nape','#rear'].includes(location.hash))
+   if(location.hash==='#sfw'&&meta.baseCount){display('show_nipples',0);display('show_genitals',0);refresh()}
+   mode(['#advanced','#cartographer','#traveler','#skeleton','#face','#faces','#anatomy','#alternate','#smooth','#head','#profile','#nape','#rear'].includes(location.hash))
    if(location.hash==='#skeleton'&&meta.jointCount){
      $('showRig').checked=true
      panel(false,true);focus('Front');return
@@ -543,14 +574,16 @@ async function start(){
      if($('compare').checked)display('masculinity',.5)
      panel(true);focus('Head');refresh();$('tabs').scrollIntoView({block:'start'});return
    }
-   if(['#frames','#masculine','#midpoint'].includes(location.hash)){
+   if(['#frames','#masculine','#midpoint','#anatomy','#alternate','#smooth'].includes(location.hash)){
      panel(false)
      $('compare').checked=location.hash==='#frames'
-     display('masculinity',location.hash==='#masculine'?1:.5)
+     if(location.hash==='#smooth'&&!$('smoothBase').hidden)display('male_anatomy',3)
+     if(location.hash==='#alternate'){display('male_anatomy',2);display('show_genitals',1)}
+     if(location.hash!=='#anatomy')display('masculinity',['#masculine','#alternate','#smooth'].includes(location.hash)?1:.5)
      focus('Front');refresh();return
    }
    const section={'#rear':'Rear','#head':'Head','#profile':'Profile','#nape':'Nape'}[location.hash]
-   if(section)focus(section)
+   if(section){focus(section)}
  }
  window.addEventListener('hashchange',link);link()
 }

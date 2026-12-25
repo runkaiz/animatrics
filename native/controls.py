@@ -1,11 +1,11 @@
-"""Editor ranges for the original Animatrics model."""
+"""Control groups for the packaged Animatrics rig."""
 GROUPS={
     'Shoulders and arms':{
         'shoulder_span':'Shoulder span','slope':'Shoulder slope','deltoid':'Deltoid fullness',
         'upper_arm':'Upper arm fullness','definition':'Upper arm muscle','elbow':'Elbow width',
         'forearm':'Forearm fullness','wrist':'Wrist width'},
     'Torso and seat':{
-        'neck_length':'Neck length','neck':'Neck thickness','ribs':'Rib width','waist':'Waist width','waist_depth':'Waist depth',
+        'neck':'Neck thickness','ribs':'Rib width','waist':'Waist width','waist_depth':'Waist depth',
         'waist_fill':'Waist fullness',
         'seat_width':'Glute width','seat_height':'Glute height','lift':'Glute lift'},
     'Legs':{'thigh_taper':'Thigh taper','knee':'Knee width','calf_taper':'Calf taper','ankle':'Ankle width'}
@@ -76,37 +76,22 @@ LINKS={
         hand_size=(3,-4),foot_size=(3,-4))
 }
 
-def fields():
+def fields(ctrl):
+    """Read the actual ranges and labels from the saved, rigged model."""
+    groups={'height':'Proportions','heads':'Proportions','masculinity':'Proportions',
+            'face_frame':'Face shape','link_face':'Pose','link_chest':'Pose','barefoot':'Pose',
+            'show_genitals':'Visibility','show_nipples':'Visibility','male_anatomy':'Anatomy'}
+    for group,keys in (GROUPS|FACE_GROUPS).items():
+        groups.update(dict.fromkeys(keys,group))
+    for group,keys in [('Breasts',('chest','diameter','cleavage','nipple','nipple_projection','nipple_angle')),
+                       ('Body shape',('hip','glutes','thighs','calf','abdomen','abs','tone','fitness','volume')),
+                       ('Skeleton',SKELETON),('Expression',FIELDS),('Linked',LINKS)]:
+        groups.update(dict.fromkeys(keys,group))
     result={}
-    def add(k,label,group,lo=-1,hi=1,default=0.,step=.01):
-        result[k]=dict(label=label,min=lo,max=hi,default=default,step=step,group=group)
-    add('height','Stature · cm','Proportions',135,205,170,.1)
-    add('heads','Height in heads','Proportions',5.5,7.5,5.75)
-    add('masculinity','Frame','Proportions',0,1,0)
-    add('link_chest','Follow body frame','Pose',0,1,1,1)
-    add('show_nipples','Nipple detail','Visibility',0,1,0,1)
-    add('show_genitals','Pelvic detail','Visibility',0,1,0,1)
-    add('male_anatomy','Surface','Anatomy',0,1,0,1)
-    for k,label in [('nipple','Nipple size'),('nipple_projection','Nipple projection'),('nipple_angle','Nipple angle')]:
-        add(k,label,'Breasts')
-    add('link_face','Follow body frame','Pose',0,1,1,1)
-    add('face_frame','Facial frame','Face shape',0,1)
-    for k,(title,lo,hi) in SKELETON.items():add(k,title,'Skeleton',lo,hi,step=1)
-    for group,entries in (GROUPS|FACE_GROUPS).items():
-        for k,title in entries.items():add(k,title,group,0 if k=='waist_fill' else -1)
-    for k,(name,lo,hi) in FIELDS.items():add(k,name,'Expression',lo,hi)
-    for k,entry in LINKS.items():add(k,entry['label'],'Linked')
-    for k,title in {'chest':'Chest volume','diameter':'Chest diameter','cleavage':'Chest spacing'}.items():
-        add(k,title,'Breasts')
-    for k,title in {'volume':'Overall fullness','hip':'Hip width','glutes':'Glute volume','thighs':'Thigh volume',
-                    'calf':'Calf volume','abdomen':'Abdomen','abs':'Abdominal definition','fitness':'Fitness','tone':'Tone'}.items():
-        add(k,title,'Body shape')
+    for name in ctrl.keys():
+        props=ctrl.id_properties_ui(name).as_dict()
+        group=groups[name]
+        step=1 if group in ('Skeleton','Anatomy','Visibility','Pose') else .1 if name=='height' else .01
+        result[name]=dict(label=props['description'],group=group,min=props['min'],max=props['max'],
+                          default=props['default'],step=step)
     return result
-
-def resolve(settings,ranges):
-    c=settings.copy()
-    for name,link in LINKS.items():
-        amount=settings[name]
-        for k,limits in link['changes'].items():
-            c[k]+=abs(amount)*limits[int(amount>0)]
-    return {k:max(ranges[k]['min'],min(v,ranges[k]['max'])) for k,v in c.items()}

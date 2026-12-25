@@ -1,11 +1,11 @@
-# Animatrics Base 1.0
+# Animatrics Base
 
-The original base model, including its surface topology, facial geometry, skin weights, expression shapes and deformation skeleton, is licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). This grant applies to the model described by the geometry source in this directory and the corresponding mesh and rig in generated files.
+The packaged character model and rig in `Animatrics-Base.blend` and `Animatrics-Base.glb` are distributed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 
-Suggested attribution
+Suggested credit
 
-> Animatrics Base by [Animatrics](https://github.com/runkaiz/animatrics), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> Animatrics Base, adapted by [Animatrics](https://github.com/runkaiz/animatrics) from Lucielle V1.2. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-When adapting the model, indicate your changes and retain the applicable notices. See the [legal code](https://creativecommons.org/licenses/by/4.0/legalcode).
+Retain applicable notices, credit the source and adaptation, link to the license, and indicate your changes. See [asset credits](../ASSETS.md) and the [license text](https://creativecommons.org/licenses/by/4.0/legalcode).
 
-This grant covers the original model and rig only. It does not grant rights in separate software, reference illustrations, optional accessories, hairstyles, third-party assets, or earlier studies.
+This notice covers the character model and rig. The editor software and third-party dependencies are separate.

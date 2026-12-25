@@ -19,6 +19,6 @@ __pycache__/
 *.key
 *.log
 
-# Only the original base assets are published.
+# Only the finished base assets are published.
 !/base/Animatrics-Base.blend
 !/base/Animatrics-Base.glb

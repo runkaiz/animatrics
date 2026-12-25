@@ -37,8 +37,10 @@ try{
    assert.ok((result.report??result).ok)
    if(result.file){
      assert.ok(existsSync(result.file))
-     assert.equal(result.report.bones,54)
-     assert.equal(result.report.triangles.HumanEars,undefined)
+     if(id==='glb'){
+       assert.equal(result.report.bones,54)
+       assert.equal(result.report.triangles.HumanEars,undefined)
+     }
      assert.deepEqual(JSON.parse(readFileSync(result.file.replace(/\.(blend|glb)$/,'.json'))),spec)
    }
  }

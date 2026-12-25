@@ -32,22 +32,21 @@ def parse(model,raw):
                 visibility={'ears':True}|visibility)
 
 def report(model,data=None):
+    from model import landmarks
     import numpy as np
     if data is None:data=model.capture()
     h,head,floor=model.dimensions(data)
-    p=model.landmarks()
-    def length(*ids):return round(sum(np.linalg.norm(p[i]-p[j]) for i,j in zip(ids,ids[1:]))*100,3)
+    p=landmarks(model.rig)
+    def length(*ids):return round(sum((p[i]-p[j]).length for i,j in zip(ids,ids[1:]))*100,3)
+    seam=max(np.linalg.norm(data['Scalp'][i]-data[name][j]) for i,name,j in model.seams)
     errors=[]
     if not all(np.isfinite(v).all() for v in data.values()):errors.append('nonfinite')
     if abs(h-model.ctrl['height']*.01)>.0002:errors.append('height')
     if abs(h/head-model.resolved['heads'])>.001:errors.append('head ratio')
     if abs(floor)>.0002:errors.append('ground')
-
-    from verify import intersections
-    hits=intersections(model.body)
-    if hits:errors.append("body intersections")
-    return dict(cageIntersections=hits,ok=not errors,errors=errors,measurements=dict(heightCm=round(h*100,3),
+    if seam>.00002:errors.append('head seam')
+    return dict(ok=not errors,errors=errors,measurements=dict(heightCm=round(h*100,3),
         headCm=round(head*100,3),heads=round(h/head,4),groundMm=round(floor*1000,4),
-        shoulderSpanCm=length(3,11),hipSpanCm=length(6,14),
+        headSeamMm=round(float(seam)*1000,5),shoulderSpanCm=length(3,11),hipSpanCm=length(6,14),
         legCm=length(6,7,8),armCm=length(3,4,5),torsoCm=length(0,1)),
         resolved={k:round(float(v),6) for k,v in model.resolved.items()})

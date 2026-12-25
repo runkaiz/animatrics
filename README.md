@@ -1,51 +1,39 @@
 # Animatrics
 
-Create stylized 3D characters with an original parametric mesh, a shared skeleton, and independent facial expressions. Open the base model directly or adjust it in the local editor. No external body model, texture pack, or add-on is required.
+Animatrics is a local editor for a rigged, stylized character. The finished character ships in the repository. Open it directly in Blender or use the browser to adjust proportions, facial identity, and expression.
 
-![Traveler, clay head study, and Cartographer generated with Animatrics Base](docs/images/characters.png)
+![The Traveler in front and profile views and the Cartographer seen from the front](docs/images/characters.png)
 
-## Download the base
+## Get the model
 
-| File | Use |
+| Download | Contents |
 | --- | --- |
-| [Editable Blender model](base/Animatrics-Base.blend) | Pose the 54-bone rig and edit the mesh and shape keys |
-| [Portable glTF 2.0 model](base/Animatrics-Base.glb) | Import the skinned character with 11 expression targets |
-| [Build report](base/Animatrics-Base.report.json) | Inspect dimensions, joint hierarchy, triangle counts and validation results |
-| [Geometry source](base/) | Study the edge loops, skin weights, face construction and joint positions |
+| [Blender model](https://github.com/runkaiz/animatrics/raw/refs/heads/main/base/Animatrics-Base.blend) | Editable character, authoring rig, shape keys, and packaged body variants |
+| [GLB model](https://github.com/runkaiz/animatrics/raw/refs/heads/main/base/Animatrics-Base.glb) | Smooth mannequin with a 54-bone deformation rig and 11 facial morph targets |
+| [Export report](base/Animatrics-Base.report.json) | Measurements, hierarchy, triangle counts, and pose checks |
 
-**[Animatrics Base is licensed under CC BY 4.0](base/LICENSE.md).** The license covers the original mesh and rig. Credit Animatrics, link to the license, and indicate changes. Separate software, accessories, and reference materials have their own terms. See [asset provenance](ASSETS.md).
+The default character stands 170 cm tall at 5.75 heads. The Blender file includes optional adult anatomical details, hidden by default. The GLB contains only the selected body surface and visible head parts.
 
-The base is a 170 cm smooth mannequin at 5.75 heads. The two portrait hairstyles above are separate preview assets. The base files contain no hair or clothing.
+The model and rig are an adaptation of Lucielle V1.2, distributed under [CC BY 4.0](base/LICENSE.md). See [credits and changes](ASSETS.md).
 
-## Run the character editor
+## Run the editor
 
-Install Blender with the `blender` command on your path and Node.js 20 or newer. Tested with Blender 5.3.1.
+Install Node.js 20 or newer and Blender with the `blender` command on your path. Tested with Blender 5.3.1.
 
 ```sh
 git clone https://github.com/runkaiz/animatrics.git
 cd animatrics
 npm ci
-npm run studio
+npm start
 ```
 
-Open [the editor](http://127.0.0.1:8766/). Stature changes against a fixed centimeter ruler. Switch between Simple and Advanced to refine body proportions, or open **Materials & export** to edit colors, save a versioned character document, and export the current character. The smooth body is the default. The editor includes optional external adult anatomical detail.
+Open [the editor](http://127.0.0.1:8766/). Blender loads the packaged character directly. No additional model downloads or build step are required.
 
-- [Skeleton](http://127.0.0.1:8766/#skeleton) shows joint placement and live measurements.
-- [Face controls](http://127.0.0.1:8766/#face) separate facial identity from expression.
-- [Character pair](http://127.0.0.1:8766/duo) synchronizes angles and expressions on two heads.
+- **Simple** groups controls by body part. **Advanced** exposes the body, [skeleton](http://127.0.0.1:8766/#skeleton), and [face](http://127.0.0.1:8766/#face) controls.
+- **Neutral** clears the expression while keeping the current face.
+- **Materials & export** saves and loads character settings, checks the current model, and exports GLB.
+- **Save Blender copy** preserves the editable rig and all body variants.
 
 ![The same face in neutral, smile, concern, surprise and blink](docs/images/expressions.png)
 
-See the [editor and automation guide](native/README.md) for batch generation, measurements, validation, the CLI, and MCP tools.
-
-## Run the hair gallery
-
-After `npm ci`, run `npm start` and open [the gallery](http://127.0.0.1:8770/). This viewer works independently of Blender. Drag to orbit, scroll to zoom, and turn on wireframe to inspect the procedural locks.
-
-![The swept knot on the standalone hair display](docs/images/gallery.png)
-
-The two built-in styles are generated locally. The [optional pack instructions](ASSETS.md) cover additional styles. Hairstyle selection is confined to the gallery and head studies.
-
-## Check a build
-
-Run `npm test` with Chrome installed to smoke-test the gallery. Run `npm run base:test` with Blender installed to check the original mesh and the included Blender and GLB files. The checks cover sampled poses and parameter combinations. Inspect custom poses and extreme combinations before production use.
+See the [editor guide](native/README.md) for the file formats and verification commands.

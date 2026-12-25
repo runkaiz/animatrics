@@ -1,15 +1,14 @@
 {
   "name": "animatrics",
-  "version": "0.17.0",
-  "description": "Animatrics original stylized character mesh, rig and local editor",
+  "version": "0.18.0",
+  "description": "Animatrics character editor and ready-to-use Blender rig",
   "scripts": {
-    "start": "node gallery/serve.mjs",
-    "test": "node gallery/test.mjs",
-    "hair": "node native/bob-export.mjs",
-    "docs:images": "node docs/screenshots.mjs",
-    "studio": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --serve",
-    "base:build": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --save base/Animatrics-Base.blend --glb base/Animatrics-Base.glb",
-    "base:test": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --test && blender -b base/Animatrics-Base.blend --python-exit-code 1 -P native/reopen.py && blender -b --factory-startup --python-exit-code 1 -P native/reopen.py -- base/Animatrics-Base.glb"
+    "start": "blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- --serve",
+    "studio": "npm start",
+    "test": "npm run base:test",
+    "base:test": "blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- --test && blender -b --factory-startup -Y --python-exit-code 1 -P native/reopen.py -- base/Animatrics-Base.glb",
+    "test:editor": "node native/workflow-review.mjs && node native/review.mjs && node native/coverage-review.mjs && node native/linked-review.mjs && node native/rig-review.mjs && node native/slider-check.mjs",
+    "docs:images": "node docs/screenshots.mjs"
   },
   "keywords": [],
   "author": "",

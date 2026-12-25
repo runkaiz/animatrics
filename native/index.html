@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animatrics · Base</title>
+<title>Animatric · Base</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fafbf9;color:#1e3634;display:grid;grid-template-columns:minmax(0,1fr) 334px;height:100dvh}main{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#dfeae8,#f7f8f5)}canvas{display:block;touch-action:none}aside{padding:22px 23px;overflow:auto;border-left:1px solid #d2dedb}
 h1{margin:0;font-size:23px;letter-spacing:-1px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;margin:20px 0 10px}
@@ -40,8 +40,6 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 #headMetrics{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;padding:9px 10px;border-radius:8px;background:#edf3ef;font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums}
 #headMetrics span:nth-child(3n+2),#headMetrics span:nth-child(3n){text-align:right}
 #headMetrics b{color:#34665b}
-#identities{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 10px}
-#identities button{padding:6px 0;font-size:13px}
 #facePanel h2{margin-top:13px}
 #moods{display:grid;grid-template-columns:repeat(3,1fr)}#moods button{font-size:13px;padding:6px}
 #facePanel{margin-top:12px}
@@ -64,9 +62,9 @@ select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;backg
 <script type="importmap">{"imports":{"three":"/three.js"}}</script>
 <main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><div id="centimeters" aria-hidden="true"></div><header><div><small>A N I M A T R I C S</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
 <aside><h1>Animatrics</h1><div id="status">Connecting to Blender…</div>
-<section><button id="reset">170 cm preset</button><a href="/duo" target="_blank" rel="noopener">Hair</a></section>
+<section><button id="reset">Reset · 170 cm</button></section>
 <section id="mode" hidden><button id="simple">Simple</button><button id="advanced">Advanced</button></section>
-<section id="coverage"><button id="sfw" title="Smooth body">SFW</button>
+<section id="coverage" hidden><button id="sfw" title="Hide both details on all frames">SFW</button>
 <label><input type="checkbox" id="show_genitals"> Genitals</label>
 <label><input type="checkbox" id="show_nipples"> Nipples</label></section>
 <details id="tools"><summary>Materials &amp; export</summary>
@@ -76,7 +74,7 @@ select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;backg
 <section><button id="characterSave">Save JSON</button><button id="characterLoad">Load JSON</button><input type="file" hidden id="characterFile" accept=".json"></section>
 <label>Body detail <select id="level"><option value="0">Full</option><option value="1">Medium</option><option value="2">Low</option></select></label>
 <section><button id="check">Check model</button><button id="glb">Export GLB</button></section>
-<div id="report" role="status"></div><small>Export the original mesh and rig with your current settings.</small>
+<div id="report" role="status"></div><small>GLB includes the active body and visible parts. Blender copies retain hidden variants.</small>
 </details>
 <div id="heightField"></div>
 <div id="headMetrics" aria-label="Standing measurements">
@@ -93,6 +91,8 @@ select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;backg
 </details></div>
 <div id="viewOptions">
 <label><input type="checkbox" id="compare"> Compare endpoints with live frame</label>
+<label><input type="checkbox" id="barefoot" checked> Barefoot stance</label>
+
 <label><input type="checkbox" id="ears" checked> Human ears</label>
 <label><input type="checkbox" id="wire"> Wireframe</label>
 <label><input type="checkbox" id="ruler" checked> Head ruler</label>
@@ -108,8 +108,8 @@ select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;backg
 <p><small>Offsets apply before fitting to height. Spacing uses base millimeters. Measurements above show final joint distances.</small></p>
 </div>
 <div id="facePanel" hidden>
-<section><button id="loadTraveler">Traveler</button><button id="loadCartographer">Cartographer</button><a href="/duo" target="_blank" rel="noopener">Compare faces ↗</a><a id="studyTraveler" href="/traveler" target="_blank">Compare drawing ↗</a></section>
-<h2>Face studies</h2><div id="identities"></div>
+<section><button id="loadTraveler">Traveler</button><button id="loadCartographer">Cartographer</button></section>
+
 <label><input type="checkbox" id="link_face" checked> Follow body frame</label>
 <label><input type="checkbox" id="ink" checked> Eye and brow colors</label>
 <section><button id="faceReset">Reset face</button></section>
@@ -120,8 +120,8 @@ select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;backg
 <div id="faceFields"></div></div>
 <div id="bodyPanel">
 <h2>External anatomy</h2>
-<section><button data-anatomy="0">Vulva</button><button data-anatomy="1">Penis</button></section>
-<small>Enable Genitals to show the selected surface.</small>
+<section><button data-anatomy="0">Vulva</button><button data-anatomy="1">Penis</button><button id="smoothBase" data-anatomy="3" hidden>None</button><button id="alternateBody" data-anatomy="2" hidden>Penis II</button></section>
+<small>Independent of the body frame.</small>
 <div id="fields"></div></div>
 <small>The ruler measures to the scalp. Expression settings stay active when switching faces. Choose Neutral to clear them. Moving Breast size turns off automatic frame adjustment. Double-click a slider to reset it.</small></div>
 <div id="actions"><section><button id="save">Save Blender copy</button><button id="preset">Controls JSON</button></section><div id="file"></div></div>

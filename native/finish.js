@@ -42,13 +42,13 @@ export function createFinish(meta,parts,endpoints,clay,draw){
    if(length(d)>.84||length(d/vec2(.32,.45))<1.)c=ink*.52;
    if(length(d+vec2(.34,-.32))<.18)c=vec3(1.);
  `)
- const painted=[skin,shader('c=ink;'),shader('c=vec3(.99,.977,.962);'),eye,shader('c=mix(ink,blush,.17);'),shader('c=brows;'),shader('c=mix(skin,blush,.86);')]
- const faceClay=[...clay,clay[1],clay[0]]
+ const painted=[skin,shader('c=ink;'),shader('c=vec3(.99,.977,.962);'),eye,shader('c=mix(ink,blush,.17);'),shader('c=brows;')]
+ const faceClay=[...clay,clay[1]]
  for(const ref of [parts,...endpoints]){
    const g=ref.Face.geometry
    g.setAttribute('flush',new T.Float32BufferAttribute(meta.paint.flush,1))
 
-   for(const k of ['Body','HumanEars'])ref[k].userData.clay=ref[k].material
+   for(const k of ['Body','Scalp','HumanEars'])ref[k].userData.clay=ref[k].material
  }
  function apply(){
    const cel=appearance.finish==='cel'
@@ -56,7 +56,7 @@ export function createFinish(meta,parts,endpoints,clay,draw){
    uniforms.amount.value=appearance.blushAmount
    uniforms.line.value=appearance.outline
    for(const ref of [parts,...endpoints]){
-     for(const k of ['Body','HumanEars'])ref[k].material=cel?body:ref[k].userData.clay
+     for(const k of ['Body','Scalp','HumanEars'])ref[k].material=cel?body:ref[k].userData.clay
      const list=cel?painted:faceClay
      const uv=ref.Face.geometry.attributes.uv
      uv.array.set(cel?meta.paint.irisUV:meta.face.uv)
