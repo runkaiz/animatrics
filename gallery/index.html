@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animatrics · Hair gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ef;color:#173c37;font:15px system-ui,sans-serif}main{width:min(1100px,94vw);margin:5vh auto}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:29px;letter-spacing:-1px;margin:6px 0}small{font-size:11px;letter-spacing:.16em;font-weight:650}article{margin:22px 0;display:grid;grid-template-columns:1fr 286px;overflow:hidden;border:1px solid #d6dfd9;border-radius:18px;background:white}figure{margin:0;background:radial-gradient(#fff,#e0ece7);min-height:0;height:min(73vh,720px);position:relative}canvas{position:absolute;width:100%;height:100%;cursor:grab}aside{padding:26px}button,select{border:1px solid #cbd9d1;border-radius:8px;background:white;padding:9px 13px;font:inherit;color:inherit;cursor:pointer}button:hover{background:#d2e6de}[aria-pressed=true]{background:#166554;color:white}select{display:block;width:100%;margin:9px 0 22px}p{font-size:14px;line-height:1.6;color:#4e6862}input{accent-color:#166554}output{display:block;margin:24px 0;font-variant-numeric:tabular-nums;font-weight:600}section{justify-content:flex-start;margin:12px 0 26px}section button{height:31px;width:31px;border-radius:50%;padding:0}section button[aria-pressed=true]{outline:2px solid #305e54;outline-offset:3px}a{color:inherit}
+@media(max-width:750px){article{grid-template-columns:1fr}figure{height:52vh}main{margin:18px auto}aside{padding:16px}}
+</style>
+<main><header><div><small>ANIMATRICS　/　STUDIO</small><h1>Hair gallery</h1></div><nav>
+<button data-angle="0" aria-pressed="true">Front</button><button data-angle="38">¾ view</button><button data-angle="90">Profile</button><button data-angle="180">Back</button></nav></header>
+<article><figure><canvas></canvas></figure>
+<aside><label>Hairstyle<select id="style"><option value="traveler">Traveler · Layered bob</option><option value="cartographer">Cartographer · Swept knot</option></select></label>
+<small>COLOR</small><section id="palette"></section>
+<label><input type="checkbox" id="wire"> Wireframe</label>
+<output>Loading geometry…</output><p id="source"></p><p>Drag to orbit. Scroll to zoom. Choose a view to reset the camera.</p></aside></article></main>
+<script type="importmap">{"imports":{"three":"/three.js"}}</script>
+<script type="module" src="/main.js"></script></html>

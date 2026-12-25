@@ -1,0 +1,13 @@
+{
+  "link_face":0, "face_frame":0.29,
+  "skull_width":0.13, "skull_height":-0.08, "skull_depth":0.16, "forehead":0.18,
+  "face_length":0.48, "face_width":0.28, "face_level":0.03,
+  "jaw":0.03, "jaw_angle":-0.19, "chin":0.14, "chin_depth":0.18,
+  "chin_length":0.31,"cheeks":0.18,"cheek_height":0.22,
+  "ear_size":0.02,"ear_level":-0.35,"ear_flare":0.14,
+  "eye_spacing":-0.57,"eye_width":-0.12,"eye_height":-0.05,"lid_drop":0.1,
+  "eye_tilt":0.54,"eye_round":-0.37,"lash_length":-0.63,"lash_weight":-0.64,
+  "iris_size":-0.62,"brow_height":0.06,"brow_arch":-0.33,"brow_angle":0.12,
+  "nose_level":-0.23,"nose_length":0.16,"bridge":0.28,
+  "mouth_width":0.43,"mouth_level":-0.16
+}

@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animatric · Lucielle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fafbf9;color:#1e3634;display:grid;grid-template-columns:minmax(0,1fr) 334px;height:100dvh}main{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#dfeae8,#f7f8f5)}canvas{display:block;touch-action:none}aside{padding:22px 23px;overflow:auto;border-left:1px solid #d2dedb}
+h1{margin:0;font-size:23px;letter-spacing:-1px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;margin:20px 0 10px}
+small,#status,#file{font:12px/1.5 ui-monospace,monospace;color:#466964;overflow-wrap:anywhere}
+#status{margin:4px 0 12px}button,a{font:inherit;cursor:pointer;color:inherit;background:#ffffffdf;border:1px solid #c9d8d5;border-radius:8px;padding:7px 9px;text-decoration:none}button:hover,a:hover{background:#d4e8e3}button.active,#save{background:#126953;color:white;border-color:#126953}button:disabled{opacity:.5}
+section,nav{display:flex;flex-wrap:wrap;gap:5px}label{display:block;margin:11px 0}input{accent-color:#117568;vertical-align:middle}input[type=range]{display:block;width:100%;margin:5px 0}output{float:right;font:13px ui-monospace,monospace;color:#116652}header{position:absolute;top:20px;left:22px;right:22px;pointer-events:none;display:flex;justify-content:space-between}header b{display:block;font-size:19px;letter-spacing:-.5px;color:#0b5f50}nav{position:absolute;bottom:14px;width:100%;justify-content:center;padding:0 8px}#ticks{position:absolute;inset:0;pointer-events:none}#ticks i{position:absolute;left:15px;width:17%;font:12px monospace;font-style:normal;border-top:1px dashed #66958b;color:#3d5a56}
+#tabs button{flex:1}#actions{position:sticky;bottom:-22px;padding:12px 0 18px;background:#fafbf9;border-top:1px solid #dbe5e0}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:55dvh 45dvh}aside{padding:15px}header{top:9px;left:12px;right:12px}nav{bottom:6px}button,a{padding:5px 7px;font-size:13px}#actions{bottom:-15px}}
+#frameLabels{display:grid;position:absolute;left:0;right:0;top:56px;grid-template-columns:repeat(3,1fr);text-align:center;pointer-events:none;font-weight:600;color:#236051}
+#frameLabels[hidden]{display:none}
+#frameControls{margin-bottom:16px}#frameControls button{flex:1;font-size:13px;padding:7px 4px}
+#bones{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#lengths{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;background:#edf3ef;padding:12px;border-radius:9px;font-size:12px}
+#lengths b{display:block;font-size:16px;font-weight:600;color:#126953;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#mode{display:flex;border-radius:10px;background:#e5ede9;padding:4px;gap:0;margin:13px 0}
+#mode button{flex:1;border:0;background:transparent;font-weight:600;padding:8px}
+#mode .active{background:#fff;box-shadow:0 1px 3px #153f3221;color:#116652}
+summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
+#partFields h2{border-top:1px solid #dae4e1;padding-top:13px;margin-top:15px}
+#partFields h2:first-child{border:0;padding-top:0}
+#partFields details{background:#edf3ef;padding:2px 10px;border-radius:8px}
+#linkedGroup{margin-top:16px;border-block:1px solid #dae4e1;padding:5px 0}
+#chestFollow{font-size:13px}
+#linkFields label{margin:16px 0;font-weight:600}
+#linkFields input{margin:7px 0 2px}
+#linkFields span{display:flex;justify-content:space-between;font:12px -apple-system,BlinkMacSystemFont,sans-serif;color:#526e67}
+#linkFields output{font-weight:600}
+#linkedPanel{padding-top:1px;border-top:1px solid #dae4e1}
+#linkActions{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
+#linkActions button{font-size:13px}
+#linkedNote{margin:10px 0;background:#edf3ef;padding:10px;border-radius:8px;font-size:13px}
+#linkedNote button{margin-top:7px;font-size:12px}
+#viewOptions{display:grid;grid-template-columns:1fr 1fr;gap:7px 4px;margin:14px 0}
+#viewOptions label{margin:0;font-size:13px}
+#viewOptions label:first-child{grid-column:1/-1}
+#actions{z-index:1}
+#headMetrics{display:grid;grid-template-columns:1fr auto auto;column-gap:10px;padding:9px 10px;border-radius:8px;background:#edf3ef;font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums}
+#headMetrics span:nth-child(3n+2),#headMetrics span:nth-child(3n){text-align:right}
+#headMetrics b{color:#34665b}
+#identities{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 10px}
+#identities button{padding:6px 0;font-size:13px}
+#facePanel h2{margin-top:13px}
+#moods{display:grid;grid-template-columns:repeat(3,1fr)}#moods button{font-size:13px;padding:6px}
+#facePanel{margin-top:12px}
+#coverage{align-items:center;justify-content:space-between;font-size:13px;border-bottom:1px solid #dbe5e0;padding-bottom:5px}
+#coverage label{margin:4px 0}
+#coverage button{font-weight:600;padding:6px 10px}
+</style>
+<script type="importmap">{"imports":{"three":"/three.js"}}</script>
+<main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><header><div><small>L U C I E L L E</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
+<aside><h1>Animatric</h1><div id="status">Connecting to Blender…</div>
+<section><button id="reset">170 cm preset</button><button id="source">As authored</button><a href="/duo" target="_blank" rel="noopener">Hair</a></section>
+<section id="mode" hidden><button id="simple">Simple</button><button id="advanced">Advanced</button></section>
+<section id="coverage" hidden><button id="sfw" title="Hide both details on all frames">SFW</button>
+<label><input type="checkbox" id="show_genitals"> Genitals</label>
+<label><input type="checkbox" id="show_nipples"> Nipples</label></section>
+<div id="heightField"></div>
+<div id="headMetrics" aria-label="Standing measurements">
+<b>Measure</b><b>Height</b><b>Head length</b>
+<span>Anatomical</span><span id="bodyHeight"></span><span id="headLength"></span>
+<span>With hair</span><span id="visualHeight"></span><span id="visualHead"></span></div>
+<div id="frameField"></div>
+<section id="frameControls"><button data-frame="0">Feminine</button><button data-frame="0.5">Midpoint</button><button data-frame="1">Masculine</button></section>
+<div id="linkedPanel" hidden>
+<div id="partFields"></div>
+<details id="linkedGroup"><summary>Linked controls</summary>
+<div id="linkFields"></div>
+<div id="linkActions"><small id="linkCount">All neutral</small><button id="clearLinks">Reset linked sliders</button></div>
+</details></div>
+<div id="viewOptions">
+<label><input type="checkbox" id="compare"> Compare endpoints with live frame</label>
+<label><input type="checkbox" id="barefoot" checked> Barefoot stance</label>
+<label><input type="checkbox" id="hair" checked> Hair and bangs</label>
+<label><input type="checkbox" id="ears" checked> Human ears</label>
+<label><input type="checkbox" id="wire"> Wireframe</label>
+<label><input type="checkbox" id="ruler" checked> Head ruler</label>
+</div>
+<div id="advancedPanel">
+<div id="linkedNote" hidden>Arrows show your setting and the result after linked adjustments.<br><button id="bake">Apply to individual sliders</button></div>
+<section id="tabs"><button id="bodyTab" class="active">Body</button><button id="rigTab" hidden>Skeleton</button><button id="faceTab">Face</button></section>
+<div id="rigPanel" hidden>
+<label><input id="showRig" type="checkbox"> Show joint guides</label>
+<div id="lengths"></div>
+<section style="margin-top:12px"><button id="longLegs">Long legs</button><button id="longTorso">Long torso</button><button id="resetRig">Reset skeleton</button></section>
+<div id="rigFields"></div>
+<p><small>Offsets apply before fitting to height. Spacing uses base millimeters. Measurements above show final joint distances.</small></p>
+</div>
+<div id="facePanel" hidden>
+<section><button id="loadTraveler">Traveler</button><button id="loadCartographer">Cartographer</button><a href="/duo" target="_blank" rel="noopener">Compare faces ↗</a><a id="studyTraveler" href="/traveler" target="_blank">Compare drawing ↗</a></section>
+<h2>Face studies</h2><div id="identities"></div>
+<label><input type="checkbox" id="link_face" checked> Follow body frame</label>
+<label><input type="checkbox" id="ink" checked> Eye and brow colors</label>
+<section><button id="faceReset">Reset face</button><a id="portraitBoard" hidden href="/portraits" target="_blank" rel="noopener">Portrait comparisons ↗</a></section>
+<h2>Expression</h2>
+<section id="moods"></section>
+<details><summary>Adjust expression</summary><div id="expressionFields"></div>
+<section><button id="neutralJSON">Neutral character JSON</button><button id="exprJSON">Expression JSON</button></section></details>
+<div id="faceFields"></div></div>
+<div id="bodyPanel">
+<h2>External anatomy</h2>
+<section><button data-anatomy="0">Vulva</button><button data-anatomy="1">Procedural</button><button id="smoothBase" data-anatomy="3" hidden>None</button><button id="donor" data-anatomy="2" hidden>Saitama graft</button></section>
+<small>Independent of the body frame.</small>
+<div id="fields"></div></div>
+<small>The ruler measures to the scalp. With hair includes the hair and bangs even when hidden. Expression settings stay active when switching faces. Choose Neutral to clear them. Moving Breast size turns off automatic frame adjustment. Double-click a slider to reset it.</small></div>
+<div id="actions"><section><button id="save">Save Blender copy</button><button id="preset">Export JSON</button></section><div id="file"></div></div>
+</aside><script type="module" src="/app.js"></script></html>
