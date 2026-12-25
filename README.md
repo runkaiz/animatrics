@@ -1,31 +1,18 @@
 # Animatrics
 
-Build stylized characters, swap hairstyles and test skeletal animation. The RPG workshop and hair gallery run locally with Node.js 20 or newer. The Blender editor uses a separately supplied character rig.
+Animatrics is an engine-agnostic tool for creating stylized 3D characters. The Blender editor lets you adjust proportions, sculpt faces, and try expressions on a rigged character. The standalone hair gallery runs without Blender or external assets.
 
 ![The Traveler, a three-quarter clay view of her head, and the Cartographer rendered by the native editor](docs/images/characters.png)
 
-*Native Blender studies, shown in the browser. The portable trial below uses simpler, independently generated meshes.*
+*The Traveler and Cartographer in the Blender-backed viewer. The center image shows the Traveler in clay.*
 
-## Try the RPG workshop
+## Start the hair gallery
+
+With Node.js 20 or newer installed, run the following commands.
 
 ```sh
 git clone https://github.com/runkaiz/animatrics.git
 cd animatrics
-npm ci
-npm run trial
-```
-
-Open [the workshop](http://127.0.0.1:8780/). Change the left character’s stature, proportions, hair and colors. Select Walk and turn on Skeleton. The live character and the imported Cartographer use the same animation clips on a 55-bone rig.
-
-![Character workshop showing two clothed figures with skeleton guides and customization sliders](docs/images/workshop.png)
-
-**Taking it into another project?** Run `npm run trial:build` and copy the contents of `.local/rpg/`. Each of the two figures has an uncompressed glTF 2.0 GLB under 1.5 MiB, a PNG palette and a JSON rig manifest. The [integration guide](rpg/README.md) covers Three.js r180, the single WebGL2 canvas, same-origin hosting, custom settings and headless Blender validation.
-
-## Start the hair gallery
-
-Install Node.js 20 or newer, then run the following from the repository root.
-
-```sh
 npm ci
 npm start
 ```
@@ -71,4 +58,4 @@ The Blender files are editable authoring copies. Hidden geometry and materials r
 
 ## Repository scope
 
-This repository includes the two browser demos, the native adapter, original geometry generators, settings and checks. Private Blender files, donor geometry, reference artwork and downloaded packs are excluded. The portable workshop exports its own clothed characters. Exporting the native Blender character to a reduced runtime rig is still separate work.
+The public repository contains the hair gallery, Blender adapter, procedural hairstyles, presets and checks. Private Blender files, donor geometry, reference artwork and downloaded packs are excluded.

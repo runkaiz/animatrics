@@ -6,10 +6,6 @@
     "start": "node gallery/serve.mjs",
     "test": "node gallery/test.mjs",
     "hair": "node native/bob-export.mjs",
-    "trial": "node rpg/build.mjs && node .local/rpg/serve.mjs",
-    "trial:build": "node rpg/build.mjs",
-    "trial:test": "node rpg/test.mjs",
-    "trial:export": "node rpg/export.mjs",
     "docs:images": "node docs/screenshots.mjs"
   },
   "keywords": [],
@@ -19,8 +15,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "playwright-core": "^1.66.1",
-    "three-weave": "npm:three@0.180.0"
+    "playwright-core": "^1.66.1"
   },
   "private": true,
   "license": "UNLICENSED",
