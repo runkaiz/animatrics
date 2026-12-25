@@ -61,10 +61,7 @@ const skin=shader(`
      vec2 b=q-vec2(irisX-4.,lid);
      c=mix(c,vec3(.8,.42,.36),.52*spot(vec2(b.x,b.y+.15*b.x),vec2(12.,4.)));
    }
-   if(p.z>71.){
-     c=mix(c,vec3(.88,.56,.48),spot(q-vec2(0.,216.),vec2(3.7,4.)));
-     c=mix(c,vec3(.29,.16,.13),spot(q-vec2(0.,220.),vec2(.58,2.1)));
-   }
+
  }
  if(q.y>260.&&p.z<43.)c=${cartographer?'vec3(.65,.36,.28)':'vec3(.83,.53,.46)'};
 `)
@@ -78,7 +75,7 @@ const iris=shader(`
 `)
 const ink=shader('c=vec3(.098,.064,.062);')
 
-const mouth=shader('if(abs(p.x)<2.)discard;c=vec3(.23,.14,.115);')
+const mouth=shader('c=vec3(.23,.14,.115);')
 const white=shader('c=mix(vec3(1.),vec3(.79,.785,.805),1.-smoothstep(185.,190.,q.y));')
 const clay=new T.MeshStandardMaterial({color:0x69b3a8,side:T.DoubleSide})
 function add(g,material,hair=false){
@@ -130,7 +127,7 @@ function hairMaterial(tone){
  const scale=86/(eye-chin)
  irisX.value=meta.face.style.reduce((sum,v,i)=>sum+(v===3?Math.abs(f[3*i]):0),0)*scale/count
  const geometry={}
- for(const name of ['Face','Scalp','HumanEars','Body']){
+ for(const name of ['Face','HumanEars','Body']){
    const {pos,faces}=parts[name]
    const geo=geometry[name]=new T.BufferGeometry()
    for(let i=0;i<pos.length;i+=3){
@@ -146,7 +143,7 @@ function hairMaterial(tone){
        if(id!==last)geo.addGroup(i,0,id)
        geo.groups.at(-1).count+=3;last=id
      }
-     add(geo,[skin,ink,white,iris,mouth])
+     add(geo,[skin,ink,white,iris,mouth,ink,shader("c=vec3(.87,.50,.41);")])
    }else add(geo,name==='Body'?shader(`
       float collar=mix(274.,317.,smoothstep(-40.,35.,p.z))-.011*min(1600.,q.x*q.x);
       c=${cartographer?'vec3(.65,.36,.28)':'vec3(.84,.54,.47)'};
@@ -158,13 +155,8 @@ function hairMaterial(tone){
  }
  function normals(){
    // The lid tint follows the moving eyelid instead of staying on the brow.
-   lid.value=190-geometry.Face.attributes.position.getY(meta.face.upper??819)-7
+   lid.value=190-geometry.Face.attributes.position.getY(meta.face.upper)-7
  for(const g of Object.values(geometry))g.computeVertexNormals()
- for(const [i,part,j] of meta.seams){
-   const a=geometry.Scalp.attributes.normal,b=geometry[part].attributes.normal
-   const v=new T.Vector3().fromBufferAttribute(a,i).add(new T.Vector3().fromBufferAttribute(b,j)).normalize()
-   a.setXYZ(i,v.x,v.y,v.z);b.setXYZ(j,v.x,v.y,v.z)
- }
  }
  normals()
  function update(result){
@@ -201,7 +193,7 @@ function hairMaterial(tone){
    const g=new T.BufferGeometry()
    const attr=new T.Float32BufferAttribute(data.vertices,3)
    // Scale from the scalp's actual extent, independent of hair and expression.
-   const scalp=geometry.Scalp
+   const scalp=geometry.Face
    scalp.computeBoundingBox()
    const box=scalp.boundingBox
    const sx=box.max.x/79,sy=(box.max.y+9)/139,sz=-box.min.z/101

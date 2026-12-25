@@ -14,7 +14,7 @@ try{
  await page.goto(root+'/')
  await page.waitForLoadState('networkidle')
  const meta=await (await page.request.get(root+'/meta')).json()
- const sliders=await page.locator('input[type=range]').evaluateAll(nodes=>nodes.map(n=>n.id))
+ const sliders=await page.locator('input[type=range]:not([id^=paint-])').evaluateAll(nodes=>nodes.map(n=>n.id))
  assert.deepEqual([...sliders].sort(),Object.keys(meta.fields).filter(k=>!['Anatomy','Pose','Visibility'].includes(meta.fields[k].group)).sort())
  const change=async (key,requested)=>{
    const next=page.waitForResponse(r=>r.url().endsWith('/evaluate'))
@@ -46,6 +46,10 @@ try{
  await change('height',170)
  const rows=[]
  for(const key of sliders){
+   if(key.startsWith('nipple')&&!await page.isChecked('#show_nipples')){
+     const visible=page.waitForResponse(r=>r.url().endsWith('/evaluate'))
+     await page.click('#show_nipples');await (await visible).finished()
+   }
    const {min,max}=meta.fields[key]
    const low=await change(key,min)
    const mid=await change(key,(min+max)/2)

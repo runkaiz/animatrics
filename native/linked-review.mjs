@@ -33,6 +33,7 @@ try{
  assert.equal(await p.isChecked('#link_chest'),false)
  await set('masculinity',.5)
  assert.equal(await p.inputValue('#chest'),'0.55')
+ await edit(()=>p.click('#show_nipples'))
  await p.click('#partFields summary')
  for(const key of ['nipple','nipple_projection','nipple_angle','cleavage'])await set(key,.35)
  const direct=await settings()

@@ -1,3 +1,4 @@
+import {createFinish} from '/finish.js'
 import * as T from 'three'
 import {OrbitControls} from '/orbit.js'
 const $=id=>document.getElementById(id)
@@ -19,20 +20,6 @@ let cached=''
 let faceMaterials
 let meta,h=1.7,span=h/5.75,view='Front',busy=false,pending=false
 const views={Front:[0,0],Side:[90,0],Back:[180,0],Head:[0,0],Profile:[90,0],Nape:[180,0],'Shoulder':[30,0],Rear:[180,0],Top:[180,78],Below:[32,-65]}
-function blendRimNormals(parts,seams){
- const a=new T.Vector3(),b=new T.Vector3()
- const scalp=parts.Scalp.geometry.attributes.normal
- for(const [i,name,j] of seams){
-   const rim=parts[name].geometry.attributes.normal
-   a.fromBufferAttribute(rim,j)
-   b.fromBufferAttribute(scalp,i)
-   a.add(b).normalize()
-   scalp.setXYZ(i,a.x,a.y,a.z)
-   rim.setXYZ(j,a.x,a.y,a.z)
-   rim.needsUpdate=true
- }
- scalp.needsUpdate=true
-}
 const jointSets=new Map()
 const chains=[[0,1,2],[3,1,11],[3,4,5,10],[11,12,13,18],[6,0,14],[6,7,8,9],[14,15,16,17]]
 function guides(collection,cam,start,width,height){
@@ -64,7 +51,7 @@ function draw(){
  for(let j=0;j<sets.length;j++){
    for(const collection of [parts,...endpoints]){
      for(const [name,mesh] of Object.entries(collection)){
-       mesh.visible=sets[j]===collection&&(!['Bangs','Hair'].includes(name)||$('hair').checked)&&(name!=='HumanEars'||$('ears').checked)
+       mesh.visible=sets[j]===collection&&(name!=='HumanEars'||$('ears').checked)
      }
    }
    const start=Math.round(j*w/sets.length),width=Math.round((j+1)*w/sets.length)-start
@@ -120,8 +107,11 @@ function focus(name){
  orbit.update();draw()
 }
 function post(url,spec=state){
- return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Preview':meta.token,'X-Hair':String($('hair').checked),'X-Ears':String($('ears').checked)},body:JSON.stringify(spec)}).then(r=>{
-  if(!r.ok)throw Error('Blender request failed ('+r.status+')')
+ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Preview':meta.token,'X-Lod':$('level').value,'X-Ears':String($('ears').checked)},body:JSON.stringify(spec)}).then(async r=>{
+  if(!r.ok){
+    const message=await r.json().catch(()=>null)
+    throw Error(message?.error||'Blender request failed ('+r.status+')')
+  }
   return r
  })
 }
@@ -129,9 +119,6 @@ async function evaluate(spec){
  return new Float32Array(await (await post('/evaluate',spec)).arrayBuffer())
 }
 function updateMeshes(collection,data,spec){
- const alt=(spec.show_genitals===0?meta.baseCount-1:Math.round(spec.male_anatomy))+
-   (spec.show_nipples===0?meta.baseCount:0)
- collection.Body.geometry=collection.Body.variants[Number(alt)]
  let offset=3
  for(const part of meta.parts){
    const geo=collection[part.name].geometry
@@ -149,7 +136,7 @@ function updateMeshes(collection,data,spec){
    jointSets.set(collection,points)
    if(collection===parts)measures(points)
  }
- blendRimNormals(collection,alt?(meta.variants?.[alt-1]??meta.alternate).seams:meta.seams)
+
 }
 // Match the native driver calculation without mutating the base settings.
 function linkedValues(){
@@ -189,7 +176,8 @@ const partControls=[]
 function setupParts(){
  const sections=[
    ['Breasts',['chest','diameter','link_chest']],
-   ['Breast and nipple details',['cleavage','nipple','nipple_projection','nipple_angle'],true],
+
+   ['Chest details',['cleavage','nipple','nipple_projection','nipple_angle'],true],
    ['Waist and abdomen',['waist_fill','abdomen']],
    ['Hips and seat',['hip','glutes']],
    ['Shoulders and ribs',['shoulder_width','ribs']],
@@ -255,15 +243,8 @@ async function refresh(){
      orbit.update()
    }
    const cm=v=>(100*v).toFixed(1)+' cm'
-   const top=Math.max(h,...['Hair','Bangs'].map(name=>{
-     const geo=parts[name].geometry
-     geo.computeBoundingBox()
-     return geo.boundingBox.max.z-data[2]
-   }))
    $('bodyHeight').textContent=$('measure').textContent=cm(h)
    $('headLength').textContent=cm(span)
-   $('visualHeight').textContent=cm(top)
-   $('visualHead').textContent=cm(span+top-h)
    $('ratio').textContent=(h/span).toFixed(2)+' heads'
    $('status').textContent='● Live · Native Blender rig'
    if(!['Head','Profile','Nape','Front','Side','Back'].includes(view)&&Math.abs(h-previous)>1e-6){
@@ -281,6 +262,19 @@ function display(key,value){
    $(key+'Out').value=(value>0?'+':'')+Math.round(value*100)+'%'
    return
  }
+ if(key==='show_genitals'||key==='show_nipples'){
+   $(key).checked=!!value
+   const smooth=!state.show_genitals&&!state.show_nipples
+   $('sfw').setAttribute('aria-pressed',String(smooth))
+   $('sfw').classList.toggle('active',smooth)
+   for(const b of document.querySelectorAll('[data-anatomy]'))b.disabled=!state.show_genitals
+   for(const k of ['nipple','nipple_angle','nipple_projection'])inputs[k].disabled=!state.show_nipples
+   return
+ }
+ if(key==='male_anatomy'){
+   for(const b of document.querySelectorAll('[data-anatomy]'))b.classList.toggle('active',Number(b.dataset.anatomy)===value)
+   return
+ }
  if(key==='link_chest'){
    $('link_chest').checked=!!value
    if(state.chest!==undefined)display('chest',state.chest)
@@ -293,26 +287,12 @@ function display(key,value){
  }
  if(key==='face_frame'&&state.link_face)value=state.masculinity
  if(key==='masculinity'&&state.link_face)display('face_frame',state.face_frame)
- if(key==='show_genitals'||key==='show_nipples'){
-   $(key).checked=!!value
-   const sfw=!state.show_nipples&&!state.show_genitals
-   $('sfw').setAttribute('aria-pressed',String(sfw))
-   $('sfw').classList.toggle('active',sfw)
-   for(const b of document.querySelectorAll('[data-anatomy]'))b.disabled=!state.show_genitals
-   for(const k of ['nipple','nipple_angle','nipple_projection'])if(inputs[k])inputs[k].disabled=!state.show_nipples
-   return
- }
- if(key==='male_anatomy'){
-   for(const b of document.querySelectorAll('[data-anatomy]'))b.classList.toggle('active',Number(b.dataset.anatomy)===value)
-   return
- }
- if(key==='barefoot'){$('barefoot').checked=!!value;return}
  inputs[key].value=value
  $(key+'Out').value=key==='masculinity'?Math.round(value*100)+'%':value.toFixed(key==='height'?1:2)
  if(meta.fields[key].group==='Skeleton')$(key+'Out').value=(value>0?'+':'')+value+(key.endsWith('_width')?' mm':'%')
  if((key==='masculinity'||key==='chest')&&state.chest!==undefined){
    const m=state.masculinity
-   const actual=Math.max(-1,state.chest-1.45*m*(2-m)*(state.link_chest??1))
+   const actual=Math.max(-1,(1+state.chest)*(1-m*(state.link_chest??1))-1)
    inputs.chest.value=actual
    $('chestOut').value=m&&state.link_chest?state.chest.toFixed(2)+' → '+actual.toFixed(2):state.chest.toFixed(2)
  }
@@ -331,22 +311,20 @@ async function start(){
    geo.setAttribute('position',new T.BufferAttribute(new Float32Array(count*3),3))
    geo.setIndex(new T.BufferAttribute(indices.slice(start,start+n),1));start+=n
    geo.computeVertexNormals()
-   const hair=['Hair','Bangs'].includes(name)
-   const mesh=parts[name]=new T.Mesh(geo,new T.MeshStandardMaterial({color:hair?0x39555a:0x61afa3,roughness:.8,side:T.DoubleSide}))
+   const mesh=parts[name]=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x61afa3,roughness:.8,side:T.DoubleSide}))
    if(name==='Face'){
-     const atlas=new T.TextureLoader().load('/eye.png',draw)
-     atlas.colorSpace=T.SRGBColorSpace
      geo.setAttribute('uv',new T.Float32BufferAttribute(meta.face.uv,2))
      const style=meta.face.style
      let code=-1
      for(let i=0;i<n;i+=3){
-       const k=style[geo.index.array[i]]
+       const id=geo.index.array[i]
+       const k=meta.paint.brow[id]?5:style[id]
        if(k!==code)geo.addGroup(i,0,k)
        geo.groups.at(-1).count+=3
        code=k
      }
      const material=(color,map=null)=>new T.MeshBasicMaterial({color,map,side:T.DoubleSide})
-     faceMaterials=[mesh.material,material(0x193539),material(0xe9f3ed),material(0xffffff,atlas),material(0x315555)]
+     faceMaterials=[mesh.material,material(0x193539),material(0xe9f3ed),material(0x784633),material(0x315555)]
      mesh.material=faceMaterials
    }
    mesh.rotation.x=-Math.PI/2
@@ -356,27 +334,10 @@ async function start(){
      copy.geometry=geo.clone();copy.visible=false;scene.add(copy)
    }
  }
- for(const ref of [parts,...endpoints])ref.Body.variants=[ref.Body.geometry]
- for(const variant of meta.variants??[meta.alternate]){
-   const triangles=indices.slice(start,start+variant.indices)
-   start+=variant.indices
-   for(const ref of [parts,...endpoints]){
-     const geo=new T.BufferGeometry()
-     geo.setAttribute('position',new T.BufferAttribute(new Float32Array(variant.count*3),3))
-     geo.setIndex(new T.BufferAttribute(triangles,1))
-     geo.computeVertexNormals()
-     ref.Body.variants.push(geo)
-   }
- }
- $('smoothBase').hidden=meta.fields.male_anatomy.max<3
- $('donor').hidden=meta.fields.male_anatomy.max<2
- for(const button of document.querySelectorAll('[data-anatomy]')){
-   button.onclick=()=>{display('male_anatomy',Number(button.dataset.anatomy));refresh()}
- }
  for(const name of Object.keys(views)){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>focus(name);$('views').append(b)
  }
- for(const group of ['Linked','Proportions','Breasts','Skeleton','Shoulders and arms','Torso and seat','Legs','Lucielle shape keys',...faceGroups,'Expression']){
+ for(const group of ['Linked','Proportions','Breasts','Skeleton','Shoulders and arms','Torso and seat','Legs','Body shape',...faceGroups,'Expression']){
    const facial=faceGroups.includes(group)
    const holder=group==='Expression'?'expressionFields':group==='Linked'?'linkFields':group==='Skeleton'?'rigFields':facial?'faceFields':'fields'
    const title=document.createElement('h2');title.textContent=group;if(group!=='Linked'&&group!=='Expression')$(holder).append(title)
@@ -416,18 +377,16 @@ async function start(){
    }
    setupParts()
  }
- if(meta.baseCount){
-   $('coverage').hidden=false
-   let previous={show_nipples:1,show_genitals:1}
-   for(const id of Object.keys(previous))$(id).onchange=()=>{display(id,Number($(id).checked));refresh()}
-   $('sfw').onclick=()=>{
-     const restore=!state.show_nipples&&!state.show_genitals
-     for(const k of Object.keys(previous)){
-       if(!restore)previous[k]=state[k]
-       display(k,restore?previous[k]:0)
-     }
-     refresh()
+ const lastDetail={show_nipples:1,show_genitals:1}
+ for(const id of Object.keys(lastDetail))$(id).onchange=()=>{display(id,Number($(id).checked));refresh()}
+ for(const b of document.querySelectorAll('[data-anatomy]'))b.onclick=()=>{display('male_anatomy',Number(b.dataset.anatomy));refresh()}
+ $('sfw').onclick=()=>{
+   const restore=!state.show_nipples&&!state.show_genitals
+   for(const k of Object.keys(lastDetail)){
+     if(!restore)lastDetail[k]=state[k]
+     display(k,restore?lastDetail[k]:0)
    }
+   refresh()
  }
  $('mode').hidden=!meta.links
  $('simple').onclick=()=>mode(false)
@@ -473,9 +432,42 @@ async function start(){
    if(!$('link_face').checked)display('face_frame',state.masculinity)
    display('link_face',Number($('link_face').checked));refresh()
  }
- $('ink').onchange=()=>{
-   for(const ref of [parts,...endpoints])ref.Face.material=$('ink').checked?faceMaterials:faceMaterials[0]
-   draw()
+ const finish=createFinish(meta,parts,endpoints,faceMaterials,draw)
+ function character(){
+   return {version:meta.version,controls:{...state},appearance:{...finish.appearance},
+     visibility:{ears:$('ears').checked}}
+ }
+ async function applyCharacter(raw){
+   const doc=await (await post('/validate',raw)).json()
+   finish.load(doc.appearance)
+   for(const key of ['ears'])$(key).checked=doc.visibility[key]
+   for(const [k,v] of Object.entries(doc.controls))display(k,v)
+   await refresh()
+ }
+ $('characterSave').onclick=()=>saveJSON('animatrics-character.json',character())
+ $('characterLoad').onclick=()=>$('characterFile').click()
+ $('characterFile').onchange=async e=>{
+   try{
+     await applyCharacter(JSON.parse(await e.target.files[0].text()))
+     $('report').textContent='Character loaded'
+   }catch(error){$('report').textContent=error.message}
+   finally{e.target.value=''}
+ }
+ for(const id of ['glb','check']){
+   $(id).onclick=async()=>{
+     $(id).disabled=true
+     $('report').textContent=id==='glb'?'Writing GLB…':'Checking geometry…'
+     try{
+       const response=await (await post(id==='glb'?'/export':'/measure',character())).json()
+       const report=response.report??response
+       const m=report.measurements
+       $('report').textContent=response.file?
+         report.bones+' bones · '+Object.values(report.triangles).reduce((a,b)=>a+b,0).toLocaleString()+' triangles':
+         (report.ok?'Checks passed':report.errors.join(', '))+' · Height '+m.heightCm+' cm · Ground '+m.groundMm+' mm'
+       if(response.file)$('file').textContent='Saved '+response.file
+     }catch(error){$('report').textContent=error.message}
+     finally{$(id).disabled=false}
+   }
  }
  function setExpression(preset){
    for(const [k,field] of Object.entries(meta.fields))if(field.group==='Expression')display(k,preset[k]??0)
@@ -487,10 +479,10 @@ async function start(){
    $('moods').append(button)
  }
  $('loadCartographer').hidden=!meta.cartographer
- $('loadCartographer').onclick=()=>{applyIdentity(meta.cartographer);$('hair').checked=false;focus('Head')}
+ $('loadCartographer').onclick=()=>{applyIdentity(meta.cartographer);focus('Head')}
  $('loadTraveler').hidden=!meta.traveler
  $('studyTraveler').hidden=!meta.reference
- $('loadTraveler').onclick=()=>{applyIdentity(meta.traveler);$('hair').checked=false;focus('Head')}
+ $('loadTraveler').onclick=()=>{applyIdentity(meta.traveler);focus('Head')}
  function applyIdentity(preset){
    display('link_face',Number(!preset))
    display('facial_structure',0)
@@ -505,13 +497,8 @@ async function start(){
    button.onclick=()=>applyIdentity(preset)
    $('identities').append(button)
  }
- $('portraitBoard').hidden=!meta.portraits
  $('faceReset').onclick=()=>applyIdentity(null)
- const resetShape=spec=>load({...spec,...(meta.baseCount?{show_genitals:state.show_genitals,show_nipples:state.show_nipples}:{})})
- $('source').onclick=()=>resetShape(meta.source)
- $('reset').onclick=()=>resetShape(meta.default)
- $('barefoot').onchange=()=>{display('barefoot',Number($('barefoot').checked));refresh()}
- $('hair').onchange=()=>{parts.Hair.visible=parts.Bangs.visible=$('hair').checked;draw()}
+ $('reset').onclick=()=>load(meta.default)
  $('ears').onchange=()=>{parts.HumanEars.visible=$('ears').checked;draw()}
  $('wire').onchange=()=>{
    for(const mat of [...faceMaterials,...Object.values(parts).flatMap(p=>p.material)])mat.wireframe=$('wire').checked
@@ -520,7 +507,7 @@ async function start(){
  $('ruler').onchange=draw
  $('save').onclick=async()=>{
    $('save').disabled=true;$('file').textContent='Saving…'
-   try{$('file').textContent='Saved '+(await (await post('/save')).json()).file}
+   try{$('file').textContent='Saved '+(await (await post('/save',character())).json()).file}
    catch(e){$('file').textContent=e.message}
    finally{$('save').disabled=false}
  }
@@ -537,12 +524,11 @@ async function start(){
  $('exprJSON').onclick=()=>saveJSON('animatric-expression.json',layer(true))
  orbit.addEventListener('change',draw)
  new ResizeObserver(resize).observe(main)
- resize();focus('Front');load(location.hash==='#sfw'&&meta.baseCount?{...meta.default,show_nipples:0,show_genitals:0}:meta.default)
+ resize();focus('Front');load(meta.default)
  function link(){
-   if(location.hash==='#sfw'&&meta.baseCount){display('show_nipples',0);display('show_genitals',0);refresh()}
-   mode(['#advanced','#cartographer','#traveler','#skeleton','#face','#faces','#anatomy','#graft','#smooth','#head','#profile','#nape','#rear'].includes(location.hash))
+   if(location.hash==='#sfw'){display('show_nipples',0);display('show_genitals',0);refresh()}
+   mode(['#advanced','#cartographer','#traveler','#skeleton','#face','#faces','#head','#profile','#nape','#rear'].includes(location.hash))
    if(location.hash==='#skeleton'&&meta.jointCount){
-     $('hair').checked=false
      $('showRig').checked=true
      panel(false,true);focus('Front');return
    }
@@ -553,22 +539,18 @@ async function start(){
      panel(true);setExpression({});$('loadTraveler').click();$('tabs').scrollIntoView({block:'start'});return
    }
    if(['#face','#faces'].includes(location.hash)){
-     $('hair').checked=false
      $('compare').checked=location.hash==='#faces'
      if($('compare').checked)display('masculinity',.5)
      panel(true);focus('Head');refresh();$('tabs').scrollIntoView({block:'start'});return
    }
-   if(['#frames','#masculine','#midpoint','#anatomy','#graft','#smooth'].includes(location.hash)){
+   if(['#frames','#masculine','#midpoint'].includes(location.hash)){
      panel(false)
-     $('hair').checked=false
      $('compare').checked=location.hash==='#frames'
-     if(location.hash==='#smooth'&&!$('smoothBase').hidden)display('male_anatomy',3)
-     if(location.hash==='#graft'&&!$('donor').hidden)display('male_anatomy',2)
-     if(location.hash!=='#anatomy')display('masculinity',['#masculine','#graft','#smooth'].includes(location.hash)?1:.5)
+     display('masculinity',location.hash==='#masculine'?1:.5)
      focus('Front');refresh();return
    }
    const section={'#rear':'Rear','#head':'Head','#profile':'Profile','#nape':'Nape'}[location.hash]
-   if(section){if($('hair').checked)$('hair').click();focus(section)}
+   if(section)focus(section)
  }
  window.addEventListener('hashchange',link);link()
 }

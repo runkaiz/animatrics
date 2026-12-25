@@ -20,11 +20,11 @@ try{
   return r.request().postDataJSON()
  }
  assert.ok(!await p.isChecked('#show_genitals')&&!await p.isChecked('#show_nipples'))
- await p.uncheck('#hair')
+
  await p.screenshot({path:folder+'mannequin.png'})
  await edit('#sfw')
  await p.click('#advanced')
- const id=await p.isVisible('#donor')?2:1
+ const id=1
  await edit('[data-anatomy="'+id+'"]')
  await edit('#show_nipples')
  const hidden=await edit('#sfw')

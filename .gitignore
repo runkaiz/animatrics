@@ -19,37 +19,6 @@ __pycache__/
 *.key
 *.log
 
-# Local legacy proportion experiments and reference-derived data
-/study/
-/angles.mjs
-/arm-range.mjs
-/arm-review.mjs
-/baseline.py
-/check.mjs
-/detail-review.mjs
-/detail_test.py
-/generate.py
-/geometry.py
-/glute-review.mjs
-/joint-review.mjs
-/junction.mjs
-/junctions.py
-/limb-review.mjs
-/lower-review.mjs
-/pelvis-review.mjs
-/pose-review.mjs
-/pose_plate.py
-/preview.py
-/proportions.py
-/reference-review.mjs
-/reference_pose.py
-/review.mjs
-/rig_review.py
-/seat-review.mjs
-/size-study.mjs
-/studio.html
-/studio.js
-/turn-review.mjs
-/under-close.mjs
-/under-review.mjs
-/validate.py
+# Only the original base assets are published.
+!/base/Animatrics-Base.blend
+!/base/Animatrics-Base.glb

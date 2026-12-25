@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animatric · Lucielle</title>
+<title>Animatrics · Base</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fafbf9;color:#1e3634;display:grid;grid-template-columns:minmax(0,1fr) 334px;height:100dvh}main{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#dfeae8,#f7f8f5)}canvas{display:block;touch-action:none}aside{padding:22px 23px;overflow:auto;border-left:1px solid #d2dedb}
 h1{margin:0;font-size:23px;letter-spacing:-1px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;margin:20px 0 10px}
@@ -50,20 +50,39 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 #coverage button{font-weight:600;padding:6px 10px}
 #centimeters{position:absolute;inset:0;pointer-events:none}
 #centimeters i{position:absolute;right:16px;border-top:1px solid #8baba5;text-align:right;width:10%;font:11px ui-monospace,monospace;color:#466964;white-space:nowrap}
+#paints{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#paints label{display:flex;align-items:center;justify-content:space-between;margin:0}
+#paints label:has(input[type=range]){grid-column:1/-1;display:block}
+#paints input[type=color]{width:44px;height:27px;border:1px solid #c9d8d5;border-radius:5px;background:white}
+select{font:inherit;padding:5px;border:1px solid #c9d8d5;border-radius:6px;background:white;color:inherit}
+#actions section>*{flex:1;font-size:13px;padding:7px 3px}
+#tools{padding:5px 0;border-bottom:1px solid #dae4e1}
+#tools summary{font-size:14px}
+#tools button{font-size:13px}
+#report{font-size:12px;line-height:1.45;margin:7px 0}
 </style>
 <script type="importmap">{"imports":{"three":"/three.js"}}</script>
-<main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><div id="centimeters" aria-hidden="true"></div><header><div><small>L U C I E L L E</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
-<aside><h1>Animatric</h1><div id="status">Connecting to Blender…</div>
-<section><button id="reset">170 cm preset</button><button id="source">As authored</button><a href="/duo" target="_blank" rel="noopener">Hair</a></section>
+<main><svg id="bones"></svg><div id="frameLabels" hidden><span>Feminine</span><span id="mid">Live</span><span>Masculine</span></div><div id="ticks"></div><div id="centimeters" aria-hidden="true"></div><header><div><small>A N I M A T R I C S</small><b id="measure">Loading…</b></div><small id="ratio"></small></header><nav id="views"></nav></main>
+<aside><h1>Animatrics</h1><div id="status">Connecting to Blender…</div>
+<section><button id="reset">170 cm preset</button><a href="/duo" target="_blank" rel="noopener">Hair</a></section>
 <section id="mode" hidden><button id="simple">Simple</button><button id="advanced">Advanced</button></section>
-<section id="coverage" hidden><button id="sfw" title="Hide both details on all frames">SFW</button>
+<section id="coverage"><button id="sfw" title="Smooth body">SFW</button>
 <label><input type="checkbox" id="show_genitals"> Genitals</label>
 <label><input type="checkbox" id="show_nipples"> Nipples</label></section>
+<details id="tools"><summary>Materials &amp; export</summary>
+<label>Surface <select id="finish"><option value="cel">Cel shading</option><option value="clay">Clay</option></select></label>
+<div id="paints"></div>
+<h2>Portable character</h2>
+<section><button id="characterSave">Save JSON</button><button id="characterLoad">Load JSON</button><input type="file" hidden id="characterFile" accept=".json"></section>
+<label>Body detail <select id="level"><option value="0">Full</option><option value="1">Medium</option><option value="2">Low</option></select></label>
+<section><button id="check">Check model</button><button id="glb">Export GLB</button></section>
+<div id="report" role="status"></div><small>Export the original mesh and rig with your current settings.</small>
+</details>
 <div id="heightField"></div>
 <div id="headMetrics" aria-label="Standing measurements">
 <b>Measure</b><b>Height</b><b>Head length</b>
 <span>Anatomical</span><span id="bodyHeight"></span><span id="headLength"></span>
-<span>With hair</span><span id="visualHeight"></span><span id="visualHead"></span></div>
+</div>
 <div id="frameField"></div>
 <section id="frameControls"><button data-frame="0">Feminine</button><button data-frame="0.5">Midpoint</button><button data-frame="1">Masculine</button></section>
 <div id="linkedPanel" hidden>
@@ -74,8 +93,6 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 </details></div>
 <div id="viewOptions">
 <label><input type="checkbox" id="compare"> Compare endpoints with live frame</label>
-<label><input type="checkbox" id="barefoot" checked> Barefoot stance</label>
-<label><input type="checkbox" id="hair" checked> Hair and bangs</label>
 <label><input type="checkbox" id="ears" checked> Human ears</label>
 <label><input type="checkbox" id="wire"> Wireframe</label>
 <label><input type="checkbox" id="ruler" checked> Head ruler</label>
@@ -95,7 +112,7 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 <h2>Face studies</h2><div id="identities"></div>
 <label><input type="checkbox" id="link_face" checked> Follow body frame</label>
 <label><input type="checkbox" id="ink" checked> Eye and brow colors</label>
-<section><button id="faceReset">Reset face</button><a id="portraitBoard" hidden href="/portraits" target="_blank" rel="noopener">Portrait comparisons ↗</a></section>
+<section><button id="faceReset">Reset face</button></section>
 <h2>Expression</h2>
 <section id="moods"></section>
 <details><summary>Adjust expression</summary><div id="expressionFields"></div>
@@ -103,9 +120,9 @@ summary{cursor:pointer;font-weight:600;color:#126953;padding:8px 0}
 <div id="faceFields"></div></div>
 <div id="bodyPanel">
 <h2>External anatomy</h2>
-<section><button data-anatomy="0">Vulva</button><button data-anatomy="1">Procedural</button><button id="smoothBase" data-anatomy="3" hidden>None</button><button id="donor" data-anatomy="2" hidden>Saitama graft</button></section>
-<small>Independent of the body frame.</small>
+<section><button data-anatomy="0">Vulva</button><button data-anatomy="1">Penis</button></section>
+<small>Enable Genitals to show the selected surface.</small>
 <div id="fields"></div></div>
-<small>The ruler measures to the scalp. With hair includes the hair and bangs even when hidden. Expression settings stay active when switching faces. Choose Neutral to clear them. Moving Breast size turns off automatic frame adjustment. Double-click a slider to reset it.</small></div>
-<div id="actions"><section><button id="save">Save Blender copy</button><button id="preset">Export JSON</button></section><div id="file"></div></div>
+<small>The ruler measures to the scalp. Expression settings stay active when switching faces. Choose Neutral to clear them. Moving Breast size turns off automatic frame adjustment. Double-click a slider to reset it.</small></div>
+<div id="actions"><section><button id="save">Save Blender copy</button><button id="preset">Controls JSON</button></section><div id="file"></div></div>
 </aside><script type="module" src="/app.js"></script></html>

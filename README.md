@@ -1,61 +1,51 @@
 # Animatrics
 
-Animatrics is an engine-agnostic tool for creating stylized 3D characters. The Blender editor lets you adjust proportions, sculpt faces, and try expressions on a rigged character. The standalone hair gallery runs without Blender or external assets.
+Create stylized 3D characters with an original parametric mesh, a shared skeleton, and independent facial expressions. Open the base model directly or adjust it in the local editor. No external body model, texture pack, or add-on is required.
 
-![The Traveler, a three-quarter clay view of her head, and the Cartographer rendered by the native editor](docs/images/characters.png)
+![Traveler, clay head study, and Cartographer generated with Animatrics Base](docs/images/characters.png)
 
-*The Traveler and Cartographer in the Blender-backed viewer. The center image shows the Traveler in clay.*
+## Download the base
 
-## Start the hair gallery
+| File | Use |
+| --- | --- |
+| [Editable Blender model](base/Animatrics-Base.blend) | Pose the 54-bone rig and edit the mesh and shape keys |
+| [Portable glTF 2.0 model](base/Animatrics-Base.glb) | Import the skinned character with 11 expression targets |
+| [Build report](base/Animatrics-Base.report.json) | Inspect dimensions, joint hierarchy, triangle counts and validation results |
+| [Geometry source](base/) | Study the edge loops, skin weights, face construction and joint positions |
 
-With Node.js 20 or newer installed, run the following commands.
+**[Animatrics Base is licensed under CC BY 4.0](base/LICENSE.md).** The license covers the original mesh and rig. Credit Animatrics, link to the license, and indicate changes. Separate software, accessories, and reference materials have their own terms. See [asset provenance](ASSETS.md).
+
+The base is a 170 cm smooth mannequin at 5.75 heads. The two portrait hairstyles above are separate preview assets. The base files contain no hair or clothing.
+
+## Run the character editor
+
+Install Blender with the `blender` command on your path and Node.js 20 or newer. Tested with Blender 5.3.1.
 
 ```sh
 git clone https://github.com/runkaiz/animatrics.git
 cd animatrics
 npm ci
-npm start
+npm run studio
 ```
 
-Open [the gallery](http://127.0.0.1:8770/). Switch between the Traveler’s layered bob and the Cartographer’s swept knot. Drag to orbit, scroll to zoom, or turn on the wireframe to inspect the tapered locks. Both hairstyles and the display form are generated locally. No external model is needed.
+Open [the editor](http://127.0.0.1:8766/). Stature changes against a fixed centimeter ruler. Switch between Simple and Advanced to refine body proportions, or open **Materials & export** to edit colors, save a versioned character document, and export the current character. The smooth body is the default. The editor includes optional external adult anatomical detail.
 
-![The swept knot in the standalone hair gallery, with color and wireframe controls](docs/images/gallery.png)
+- [Skeleton](http://127.0.0.1:8766/#skeleton) shows joint placement and live measurements.
+- [Face controls](http://127.0.0.1:8766/#face) separate facial identity from expression.
+- [Character pair](http://127.0.0.1:8766/duo) synchronizes angles and expressions on two heads.
 
-Run `npm test` with Google Chrome installed to check the geometry and exercise the gallery in a headless browser. Use `npm run hair` to write the built-in hairstyle meshes to `.local/`.
+![The same face in neutral, smile, concern, surprise and blink](docs/images/expressions.png)
 
-## Add MakeHuman hair
+See the [editor and automation guide](native/README.md) for batch generation, measurements, validation, the CLI, and MCP tools.
 
-The optional importer supports 13 selected meshes. Download any of the following packs and save the ZIP unchanged under the indicated name. Keep the ZIP files and generated meshes local.
+## Run the hair gallery
 
-| Official asset pack | Local file | Included selections |
-| --- | --- | --- |
-| [Hair 01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | `.local/mh/hair01.zip` | Six Toigo bob variations |
-| [Hair 02](https://static.makehumancommunity.org/assets/assetpacks/hair02.html) | `.local/mh/hair02.zip` | Six Elvaerwyn styles including braids and updos |
-| [Hair 03](https://static.makehumancommunity.org/assets/assetpacks/hair03.html) | `.local/mh/hair03.zip` | O4saken’s Chinese bob |
+After `npm ci`, run `npm start` and open [the gallery](http://127.0.0.1:8770/). This viewer works independently of Blender. Drag to orbit, scroll to zoom, and turn on wireframe to inspect the procedural locks.
 
-Run `python3 native/fit_hair.py` with Python 3.10 or newer, then restart the gallery. The importer triangulates and fits the selected meshes. Hair cards use simplified solid shading. Check the temples, ears, and shoulders before using an imported style in production.
+![The swept knot on the standalone hair display](docs/images/gallery.png)
 
-The gallery displays the author, pack, and license for each selection. Keep the original credits and review each asset’s terms before redistributing a derivative. See [asset provenance](ASSETS.md).
+The two built-in styles are generated locally. The [optional pack instructions](ASSETS.md) cover additional styles. Hairstyle selection is confined to the gallery and head studies.
 
-## Blender editor
+## Check a build
 
-The [native adapter](native/README.md) requires a separately obtained Lucielle V1.2 packed Blender model with the expected vertex order, rig and shape keys. Tested with Blender 5.3.1. The full editor includes optional adult anatomical detail.
-
-![Traveler holding the same identity through neutral, smile, concern, surprise and blink expressions](docs/images/expressions.png)
-
-Once the trusted input is in `.local/native/source.blend`, start the editor with the following command.
-
-```sh
-blender -b -Y .local/native/source.blend --python-exit-code 1 -P native/run.py -- --serve
-```
-
-- [Mannequin view](http://127.0.0.1:8766/#sfw) starts with genital and nipple details hidden.
-- [Character pair](http://127.0.0.1:8766/duo) compares the two head studies with synchronized expressions, cameras, and hairstyle selection.
-- [Face controls](http://127.0.0.1:8766/#face) keep identity and expression settings separate.
-- [Skeleton](http://127.0.0.1:8766/#skeleton) shows joint guides and live measurements.
-
-The Blender files are editable authoring copies. Hidden geometry and materials remain in them. Only share a separately inspected export that contains the intended visible meshes.
-
-## Repository scope
-
-The public repository contains the hair gallery, Blender adapter, procedural hairstyles, presets and checks. Private Blender files, donor geometry, reference artwork and downloaded packs are excluded.
+Run `npm test` with Chrome installed to smoke-test the gallery. Run `npm run base:test` with Blender installed to check the original mesh and the included Blender and GLB files. The checks cover sampled poses and parameter combinations. Inspect custom poses and extreme combinations before production use.

@@ -1,12 +1,15 @@
 {
   "name": "animatrics",
-  "version": "0.16.0",
-  "description": "Local stylized 3D character and hair studies",
+  "version": "0.17.0",
+  "description": "Animatrics original stylized character mesh, rig and local editor",
   "scripts": {
     "start": "node gallery/serve.mjs",
     "test": "node gallery/test.mjs",
     "hair": "node native/bob-export.mjs",
-    "docs:images": "node docs/screenshots.mjs"
+    "docs:images": "node docs/screenshots.mjs",
+    "studio": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --serve",
+    "base:build": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --save base/Animatrics-Base.blend --glb base/Animatrics-Base.glb",
+    "base:test": "blender -b --factory-startup --python-exit-code 1 -P native/run.py -- --test && blender -b base/Animatrics-Base.blend --python-exit-code 1 -P native/reopen.py && blender -b --factory-startup --python-exit-code 1 -P native/reopen.py -- base/Animatrics-Base.glb"
   },
   "keywords": [],
   "author": "",
