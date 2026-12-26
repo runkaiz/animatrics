@@ -1,15 +1,15 @@
 {
   "Structure": {
     "Long": {
-      "link_face": 0, "face_frame": 0.58, "face_length": 0.76, "face_width": -0.12,
-      "skull_width": -0.25, "skull_height": -0.42, "face_level": 0.32,
-      "jaw": -0.34, "jaw_angle": 0.33, "chin": 0.32, "chin_depth": 0.28, "chin_length": 0.46,
+      "link_face": 0, "face_frame": 0.27, "face_length": 0.49, "face_width": -0.08,
+      "skull_width": -0.12, "skull_height": -0.25, "face_level": 0.21,
+      "jaw": -0.18, "jaw_angle": 0.18, "chin": 0.19, "chin_depth": 0.24, "chin_length": 0.24,
       "cheek_height": 0.24, "bridge": 0.45, "nose_length": 0.21, "nose_width": 0.25
     },
     "Broad": {
-      "link_face": 0, "face_frame": 0.45, "face_length": 0.48, "face_width": 0.16,
-      "skull_width": 0.12, "skull_height": -0.25, "face_level": 0.22,
-      "jaw": 0.18, "jaw_angle": 0.48, "chin": 0.52, "chin_depth": 0.32, "chin_length": 0.31,
+      "link_face": 0, "face_frame": 0.45, "face_length": 0.38, "face_width": 0.09,
+      "skull_width": 0.12, "skull_height": -0.25, "face_level": 0.21,
+      "jaw": 0.12, "jaw_angle": 0.28, "chin": 0.52, "chin_depth": 0.32, "chin_length": 0.19,
       "cheek_height": 0.36, "bridge": 0.32, "nose_length": 0.12, "nose_width": 0.36
     },
     "Short": {
@@ -25,15 +25,15 @@
     "Full": {"cheeks": 0.65}
   },
   "Eye shape": {
-    "Narrow": {"eye_height": -0.56, "eye_width": -0.19, "eye_round": -0.42, "eye_tilt": 0.22, "iris_size": -0.32},
+    "Straight lid": {"eye_height": 0, "eye_width": 0.05, "eye_round": -0.85, "eye_tilt": 0.04, "iris_size": -0.24},
     "Open": {"eye_height": 0.18, "eye_width": 0.12, "eye_round": 0.32, "eye_tilt": -0.12, "iris_size": 0.14}
   },
   "Brows": {
-    "Straight": {"brow_height": -0.45, "brow_arch": -0.65, "brow_angle": 0.15},
+    "Straight": {"brow_height": -0.62, "brow_arch": -0.44, "brow_angle": 0.15},
     "Arched": {"brow_height": 0.22, "brow_arch": 0.48, "brow_angle": -0.12}
   },
   "Lashes": {
-    "Fine": {"lash_length": -0.78, "lash_weight": -0.23, "lash_wing": -1},
+    "Fine": {"lash_length": -0.78, "lash_weight": 0.02, "lash_wing": -1},
     "Flared": {"lash_length": 0.22, "lash_weight": 0.16, "lash_wing": 0.65}
   }
 }

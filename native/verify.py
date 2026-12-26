@@ -95,6 +95,37 @@ def check_cheeks_and_lids(model):
     assert np.all(abs(lean[:,0])<abs(rest[lower,0]))
     assert np.all(lean[:,1]-rest[lower,1]>.002)
 
+    # Keep a broad jaw while bringing the lateral cheek in on both sides.
+    from editor import FACE_PARTS
+    broad=FACE_PARTS['Structure']['Broad']
+    model.set(broad)
+    wide=world(face)
+    model.set(broad | dict(cheeks=-1))
+    tapered=world(face)
+    for side in (-1,1):
+        outer=skin & (side*x>65) & (z>1451) & (z<1468) & (y<-20) & (y>-58)
+        jaw=skin & (side*x>34) & (z>1420) & (z<1434) & (y<-20)
+        assert outer.any() and jaw.any()
+        dx=side*(wide[:,0]-tapered[:,0])
+        assert dx[outer].mean()>.008 and abs(dx[jaw].mean())<.001
+
+    # Straightening the rim should preserve the iris, brows and central opening.
+    fixed=(style==3) | np.asarray(model.paint['brow'],bool)
+    center=lid[(abs(x[lid])>42) & (abs(x[lid])<57)]
+    for wing in (-1,0,1):
+        for blink in (0,.5,1):
+            model.set(dict(lash_wing=wing,blink=blink))
+            original=world(face)
+            model.set(dict(lash_wing=wing,blink=blink,eye_round=-1))
+            shaped=world(face)
+            assert np.array_equal(original[fixed],shaped[fixed])
+            assert np.array_equal(shaped[lid],shaped[lash])
+            if blink==1:
+                assert np.array_equal(original,shaped)
+            elif blink==0:
+                assert np.ptp(shaped[center,2])>=.95*np.ptp(original[center,2])
+                assert np.max(abs(shaped[lid,0]-original[lid,0]))>.001
+
     poses=list(PRESETS.values())
     for key,(_,lo,hi) in FIELDS.items():
         for v in (lo,hi):

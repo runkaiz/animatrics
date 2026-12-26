@@ -56,12 +56,12 @@
     "eye_width": 0.0,
     "mouth_width": 0.0
   },
-  "exportGroundMm": 0.0001026965819050929,
-  "exportSeamMm": 0.0012201335266581737,
-  "turnedSeamMm": 0.0012194451528557693,
+  "exportGroundMm": 0.00013480894267559052,
+  "exportSeamMm": 0.0012195223462185822,
+  "turnedSeamMm": 0.0012181119473098079,
   "attribution": "Animatrics Base \u00b7 adapted from Lucielle V1.2 by Animatrics \u00b7 https://github.com/runkaiz/animatrics \u00b7 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
   "lod": 0,
-  "bytes": 6370320,
+  "bytes": 6314452,
   "triangles": {
     "Body": 93116,
     "Face": 5754,
@@ -71,7 +71,7 @@
   "bones": 54,
   "poseDisplacementMm": {
     "LeftLowerArm": 339.17,
-    "RightLowerLeg": 577.71,
+    "RightLowerLeg": 577.7,
     "LeftUpperArm": 427.53,
     "Head": 40.08
   },

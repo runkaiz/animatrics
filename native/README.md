@@ -18,11 +18,13 @@ Blender opens the included `base/Animatrics-Base.blend` with embedded scripts di
 
 Use **Face shape** on Mac or **Advanced → Face** in the browser. Start with a complete preset if desired, then choose individual features. Each button replaces only the sliders listed in [face-parts.json](face-parts.json). You can keep editing those sliders. Linked adjustments such as Facial structure still layer over the selections.
 
+**Straight lid** flattens the top rim and brings the lower corners in. It leaves eye height at zero. The negative side of **Eye roundness** now follows this contour without deforming the iris or brows. Older files with negative roundness keep their values and render with the revised contour. **Lean** also tapers the outer cheek on wide jaws. Check the silhouette in profile before increasing jaw width or reducing eye height.
+
 For automated creation, choose the proportions and styling separately. For example, keep the structure, cheeks and eyes fixed while comparing two brow and lash combinations.
 
 ```sh
 blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- \
-  --face-part Long --face-part Lean --face-part Narrow \
+  --face-part Long --face-part Lean --face-part "Straight lid" \
   --face-part Straight --face-part Fine --json-out first.json
 blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- \
   --preset first.json --face-part Arched --face-part Flared --json-out second.json
