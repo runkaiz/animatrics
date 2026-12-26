@@ -64,6 +64,15 @@ def check_lashes(model):
         assert np.array_equal(points[style==3],world(face)[style==3]),pose
     model.set(dict(short,lash_wing=0))
     assert np.array_equal(original,world(face))
+    # Changing either frame should keep the chosen eye size, including
+    # the corrective keys used by a partial blink with straight lashes.
+    keys=face.data.shape_keys.key_blocks
+    for frame in (dict(masculinity=1),dict(link_face=0,face_frame=1)):
+        model.set(frame|dict(eye_height=.4,eye_width=-.2,blink=.5,lash_wing=-1))
+        for prefix in ('Animatric.','Animatric.lash_wing.'):
+            for key,value in [('eye_height',.4),('eye_width',-.2)]:
+                assert np.isclose(keys[prefix+key].value,value)
+                assert np.isclose(keys[prefix+'expr.blink.'+key].value,value*.5)
     model.set({})
     print('Lash wing range, eyelid tracking and reset passed')
 
@@ -90,6 +99,14 @@ def check_cheeks_and_lids(model):
     edges=np.array([e.vertices[:] for e in mesh(face).data.edges])
     a,b=edges[cheek[edges].all(axis=1)].T
     assert len(a)>150 and lower.sum()>10
+    temple=skin & (abs(x)>35) & (y<-30) & (z>1473) & (z<1575)
+    u,v=edges[temple[edges].all(axis=1)].T
+    # Follow near-vertical edges from the jaw towards the cheekbone.
+    side=skin & (abs(x)>22) & (y>-58) & (y<0) & (z>1410) & (z<1500)
+    i,j=edges[side[edges].all(axis=1)].T
+    vertical=(abs(z[i]-z[j])>4) & (abs(y[i]-y[j])<4)
+    i,j=i[vertical],j[vertical]
+    assert len(u)>800 and len(i)>60
     model.set(dict(cheeks=-1))
     lean=world(face)[lower]
     assert np.all(abs(lean[:,0])<abs(rest[lower,0]))
@@ -128,8 +145,8 @@ def check_cheeks_and_lids(model):
 
     poses=list(PRESETS.values())
     for key,(_,lo,hi) in FIELDS.items():
-        for v in (lo,hi):
-            if v and {key:v} not in poses:poses.append({key:v})
+        for value in (lo,hi):
+            if value and {key:value} not in poses:poses.append({key:value})
     assert len(poses)==16  # Neutral, eleven signed targets and four blends.
     for identity,frame,jaw,wing in [('traveler',0,-.45,0),('cartographer',1,-.95,-.8)]:
         values=json.loads(Path(__file__).with_name(identity+'.json').read_text())
@@ -143,8 +160,15 @@ def check_cheeks_and_lids(model):
             # Match the cel material's light and threshold on either side.
             nx,ny,nz=normals[cheek].T
             assert np.all(-.36*abs(nx)-.55*ny+.75*nz>.12),(identity,pose)
+            # At 90 degrees the light should sweep across the jaw once,
+            # without reversing direction or casting patches under the brow.
+            assert np.all((normals[u]*normals[v]).sum(axis=1)>.96),(identity,pose)
+            nx,ny,nz=normals.T
+            profile=.55*abs(nx)-.36*ny+.75*nz
+            assert np.all(profile[temple]>.12),(identity,pose)
+            assert np.all((profile[j]-profile[i])*np.sign(z[j]-z[i])>-.01),(identity,pose)
     model.set({})
-    print('Lean cheek contour, normals and split eyelid edges passed')
+    print('Lean cheeks, profile shading and split eyelid edges passed')
 
 def check_mouth(model):
     from mathutils.bvhtree import BVHTree
