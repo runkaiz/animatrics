@@ -59,7 +59,7 @@ try{
  await p.screenshot({path:folder+'linked.png'})
  const before=await settings()
  assert.deepEqual(before,{...neutral,...mix})
- assert.equal(Object.keys(before).length,104)
+ assert.equal(Object.keys(before).length,105)
  await p.click('#advanced')
  assert.deepEqual(await settings(),before)
  assert.equal(await p.innerText('#waistOut'),'0.2 → 0.458')

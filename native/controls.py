@@ -26,7 +26,8 @@ FACE_GROUPS={
     'Ears':{'ear_size':'Ear size','ear_level':'Ear height','ear_flare':'Ear flare','ear_point':'Pointed tips'},
     'Face shape':{'face_length':'Eye to chin length','face_width':'Face width','face_level':'Feature height','jaw_angle':'Jaw angle',
                   'chin_length':'Chin length','cheek_height':'Cheekbone height','jaw':'Jaw width','chin':'Chin width','chin_depth':'Chin projection','cheeks':'Cheek fullness'},
-    'Eyes and brows':{'lid_drop':'Resting lid shape','lash_length':'Outer lash length','lash_weight':'Lash weight','eye_spacing':'Eye spacing','eye_width':'Eye width','eye_height':'Eye height',
+    'Eyes and brows':{'lid_drop':'Resting lid shape','lash_length':'Outer lash length','lash_weight':'Lash weight','lash_wing':'Lash wing',
+                      'eye_spacing':'Eye spacing','eye_width':'Eye width','eye_height':'Eye height',
                       'eye_tilt':'Outer eye tilt','eye_level':'Eye placement','brow_height':'Brow height','brow_angle':'Brow angle','brow_arch':'Brow arch','eye_round':'Eye roundness','iris_size':'Iris size'},
     'Nose and mouth':{'nose_length':'Nose length','lip_span':'Mouth span','bridge':'Nose projection','nose_level':'Nose placement',
                       'mouth_width':'Mouth width','mouth_level':'Mouth placement','nose_width':'Nose width'}
