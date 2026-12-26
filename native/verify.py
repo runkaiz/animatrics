@@ -67,6 +67,54 @@ def check_lashes(model):
     model.set({})
     print('Lash wing range, eyelid tracking and reset passed')
 
+def check_cheeks_and_lids(model):
+    model.set({})
+    face=model.parts['Face']
+    rest=world(face)
+    style=np.asarray(model.face_info['style'])
+    skin=style==0
+    lashes=(style==1) & ~np.asarray(model.paint['brow'],bool)
+    # Keep every copy of each split paint edge, including the eye corners.
+    rim={}
+    for i in np.flatnonzero(lashes):
+        rim.setdefault(tuple(rest[i]),[]).append(i)
+    pairs=[(i,j) for i in np.flatnonzero(skin) for j in rim.get(tuple(rest[i]),[])]
+    assert len(pairs)==120
+    lid,lash=np.array(pairs).T
+
+    # Select both cheeks on the neutral 170 cm frame and follow the same
+    # vertices through each pose. The lower cheek must recede as it narrows.
+    x,y,z=rest.T*1000
+    cheek=skin & (abs(x)>22) & (abs(x)<60) & (y<-65) & (z>1437) & (z<1480)
+    lower=cheek & (abs(x)>44) & (abs(x)<57) & (y<-68) & (z>1443) & (z<1464)
+    edges=np.array([e.vertices[:] for e in mesh(face).data.edges])
+    a,b=edges[cheek[edges].all(axis=1)].T
+    assert len(a)>150 and lower.sum()>10
+    model.set(dict(cheeks=-1))
+    lean=world(face)[lower]
+    assert np.all(abs(lean[:,0])<abs(rest[lower,0]))
+    assert np.all(lean[:,1]-rest[lower,1]>.002)
+
+    poses=list(PRESETS.values())
+    for key,(_,lo,hi) in FIELDS.items():
+        for v in (lo,hi):
+            if v and {key:v} not in poses:poses.append({key:v})
+    assert len(poses)==16  # Neutral, eleven signed targets and four blends.
+    for identity,frame,jaw,wing in [('traveler',0,-.45,0),('cartographer',1,-.95,-.8)]:
+        values=json.loads(Path(__file__).with_name(identity+'.json').read_text())
+        values.update(face_frame=frame,cheeks=-1,jaw=jaw,lash_wing=wing)
+        for pose in poses:
+            model.set(values|pose)
+            points=world(face)
+            assert np.array_equal(points[lid],points[lash]),(identity,pose)
+            normals=np.array([v.normal[:] for v in mesh(face).data.vertices])
+            assert np.all((normals[a]*normals[b]).sum(axis=1)>.99),(identity,pose)
+            # Match the cel material's light and threshold on either side.
+            nx,ny,nz=normals[cheek].T
+            assert np.all(-.36*abs(nx)-.55*ny+.75*nz>.12),(identity,pose)
+    model.set({})
+    print('Lean cheek contour, normals and split eyelid edges passed')
+
 def check_mouth(model):
     from mathutils.bvhtree import BVHTree
     from appearance import colors
@@ -122,6 +170,7 @@ def check(model):
     check_face_rim(model)
     check_mouth(model)
     check_lashes(model)
+    check_cheeks_and_lids(model)
     assert len(model.fields)==105 and len(model.surfaces)==8
     assert not bpy.data.libraries and not bpy.data.texts
     assert not any(bpy.utils.blend_paths(absolute=False,packed=False))
