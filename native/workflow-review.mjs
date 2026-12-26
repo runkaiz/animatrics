@@ -22,6 +22,7 @@ try{
  assert.equal(spec.controls.show_genitals+spec.controls.show_nipples,0)
  spec.controls.height=182
  spec.controls.blink=.3
+ spec.controls.lash_wing=-1
  spec.appearance.iris='#2a6357'
  spec.appearance.blushAmount=.59
  spec.visibility.ears=false

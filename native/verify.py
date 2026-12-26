@@ -33,6 +33,40 @@ def check_face_rim(model):
     model.set({})
     print('Face and scalp rim topology, normals and expression seams passed')
 
+def check_lashes(model):
+    field=model.fields['lash_wing']
+    assert (field['group'],field['min'],field['default'],field['max'])==('Eyes and brows',-1,0,1)
+    face=model.parts['Face']
+    style=np.asarray(model.face_info['style'])
+    lashes=(style==1) & ~np.asarray(model.paint['brow'],bool)
+    assert np.bincount(style).tolist()==[1259,1074,132,266,68,0,1271]
+    triangles=np.array([t.vertices[:] for t in mesh(face).data.loop_triangles])
+    ink=triangles[lashes[triangles].all(axis=1)]
+
+    # Measure the overhang at each outer corner relative to the eye whites.
+    def reach(points):
+        x=points[:,0]
+        return np.array([(side*x[lashes]).max()-(side*x[style==2]).max() for side in (-1,1)])
+
+    short=dict(lash_length=-1,lash_weight=-1)
+    model.set(short)
+    original=world(face)
+    model.set(dict(short,lash_wing=1))
+    assert np.all(reach(world(face))>reach(original))
+    for pose in ({},dict(blink=.5),dict(blink=1),dict(eye_action=-1),dict(eye_action=1),
+                 dict(lid_drop=-1),dict(lid_drop=1)):
+        model.set(dict(short,lash_wing=-1,**pose))
+        points=world(face)
+        assert np.all(reach(points)<.001),pose
+        a,b,c=points[ink].transpose(1,0,2)
+        assert np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1)>0),pose
+        model.set(short|pose)
+        assert np.array_equal(points[style==3],world(face)[style==3]),pose
+    model.set(dict(short,lash_wing=0))
+    assert np.array_equal(original,world(face))
+    model.set({})
+    print('Lash wing range, eyelid tracking and reset passed')
+
 def check_mouth(model):
     from mathutils.bvhtree import BVHTree
     from appearance import colors
@@ -87,7 +121,8 @@ def check(model):
     check_neck(model)
     check_face_rim(model)
     check_mouth(model)
-    assert len(model.fields)==104 and len(model.surfaces)==8
+    check_lashes(model)
+    assert len(model.fields)==105 and len(model.surfaces)==8
     assert not bpy.data.libraries and not bpy.data.texts
     assert not any(bpy.utils.blend_paths(absolute=False,packed=False))
     assert all(img.packed_file or img.source in ('GENERATED','VIEWER') for img in bpy.data.images)

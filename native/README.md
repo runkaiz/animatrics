@@ -9,7 +9,10 @@ Blender opens the included `base/Animatrics-Base.blend` with embedded scripts di
 - Stature is in centimeters. The head ruler uses the chin and scalp. Front, side and back views keep the same scale when stature changes.
 - Simple and Advanced share settings. Linked adjustments layer over individual values. Arrows show the input and resulting value. **Apply to individual sliders** commits those results and zeros the linked sliders.
 - **SFW** hides both types of anatomical detail. Its second click restores your previous selection within the session. The individual switches work independently.
+- **Eyes and brows → Lash wing** runs from a straight upper rim at −1 through the original lashes at 0 to a lifted fan at +1. Use **Lash weight** for a finer or heavier line. Existing characters open at 0.
 - Facial identity and expression are independent. Changing the face keeps the current expression. Use **Neutral** to clear it.
+
+![Cartographer with Lash wing at −1, 0 and +1 from left to right](../docs/images/lash-wing.png)
 
 ## Files
 
