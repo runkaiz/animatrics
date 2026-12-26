@@ -11,6 +11,8 @@ struct Smoke {
             precondition(catalog.faces["Traveler"]?["link_face"] == 0)
             precondition(catalog.faces["Cartographer"]?["blink"] == nil)
             var file = catalog.initial
+            precondition(file.controls["link_face"] == 0)
+            precondition(catalog.faceParts["Lashes"]?["Fine"]?["lash_wing"] == -1)
             let groups = Set(ControlSidebar.sections.flatMap { $0.1 })
             for (key, field) in catalog.fields {
                 precondition(groups.contains(field.group), key)

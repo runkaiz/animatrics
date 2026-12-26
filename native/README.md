@@ -14,6 +14,24 @@ Blender opens the included `base/Animatrics-Base.blend` with embedded scripts di
 
 ![Cartographer with Lash wing at −1, 0 and +1 from left to right](../docs/images/lash-wing.png)
 
+## Compose a face
+
+Use **Face shape** on Mac or **Advanced → Face** in the browser. Start with a complete preset if desired, then choose individual features. Each button replaces only the sliders listed in [face-parts.json](face-parts.json). You can keep editing those sliders. Linked adjustments such as Facial structure still layer over the selections.
+
+For automated creation, choose the proportions and styling separately. For example, keep the structure, cheeks and eyes fixed while comparing two brow and lash combinations.
+
+```sh
+blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- \
+  --face-part Long --face-part Lean --face-part Narrow \
+  --face-part Straight --face-part Fine --json-out first.json
+blender -b --factory-startup -Y --python-exit-code 1 -P native/run.py -- \
+  --preset first.json --face-part Arched --face-part Flared --json-out second.json
+```
+
+Parts apply in order after loading the file. The last selection in each group wins. Both outputs are standard character documents with explicit slider values. The body, colors and expression carry over from the input.
+
+New editor characters and CLI runs without a preset start with **Follow body frame** off. Choosing a structure also turns it off. Older partial files that omit `link_face` retain the rig's linked default. When writing controls directly, include `"link_face": 0` to control `face_frame` independently of `masculinity`.
+
 ## Files
 
 Use **Materials & export → Save JSON** to preserve controls, colors and ear visibility. **Controls JSON** saves only the sliders. Neutral character and expression JSON are also available separately in the Face tab.

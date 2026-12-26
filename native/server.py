@@ -42,9 +42,10 @@ def serve(model,port=8766):
         variants.append(dict(count=len(alt.vertices),indices=len(indices),seams=model.seams))
     model.set(selected)
     from model import landmarks
+    catalog=editor.catalog(model)
     meta=json.dumps(dict(
         version=spec.VERSION,appearance=spec.DEFAULTS,paint=model.paint,
-        baseCount=model.base_count,face=model.face_info,default=model.default,**editor.catalog(model),
+        baseCount=model.base_count,face=model.face_info,default=catalog['initial']['controls'],**catalog,
         jointCount=len(landmarks(model.rig)),parts=schema,
         seams=model.surface_seams[0],variants=variants,token=token
     )).encode()

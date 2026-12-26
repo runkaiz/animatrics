@@ -22,6 +22,7 @@ struct Catalog: Decodable {
     }
     let fields: [String: Field]
     let initial: CharacterFile
+    let faceParts: [String: [String: Controls]]
     let expressions, faces: [String: Controls]
 }
 

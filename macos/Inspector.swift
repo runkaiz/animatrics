@@ -62,6 +62,22 @@ struct Inspector: View {
                             }
                         }
                     }
+                    if group == "Face shape" {
+                        ForEach(["Structure", "Cheeks", "Eye shape", "Brows", "Lashes"], id: \.self) { part in
+                            if let choices = catalog.faceParts[part] {
+                                VStack(alignment: .leading) {
+                                    Text(part).font(.headline)
+                                    HStack {
+                                        ForEach(choices.keys.sorted(), id: \.self) { name in
+                                            Button(name) {
+                                                file.controls.merge(choices[name]!) { _, value in value }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     if group == "Materials" {
                         Materials(palette: $file.appearance)
                     } else if group == "Anatomy" {
@@ -82,7 +98,7 @@ struct Inspector: View {
                         }
                         ForEach(keys, id: \.self) { key in
                             let field = catalog.fields[key]!
-                            let value = Binding(get: { file.controls[key] ?? 0 }, set: { file.controls[key] = $0 })
+                            let value = binding(for: key)
                             if field.step == 1 && field.min == 0 && field.max == 1 {
                                 Toggle(field.label, isOn: Binding(get: { value.wrappedValue == 1 },
                                     set: { value.wrappedValue = $0 ? 1 : 0 }))
@@ -115,6 +131,7 @@ struct Inspector: View {
             HStack {
                 Button("Reset Group") {
                     for key in keys { file.controls[key] = catalog.initial.controls[key] }
+                    if group == "Face shape" { file.controls["link_face"] = 0 }
                     if group == "Materials" { file.appearance = catalog.initial.appearance }
                     if group == "Ears" { file.visibility = catalog.initial.visibility }
                 }
@@ -122,6 +139,19 @@ struct Inspector: View {
                 Button("Reset All") { file = catalog.initial }
             }.padding()
         }
+    }
+
+    private func binding(for key: String) -> Binding<Double> {
+        Binding(get: {
+            let follows = key == "face_frame" && file.controls["link_face"] == 1
+            return file.controls[follows ? "masculinity" : key] ?? 0
+        }, set: { updated in
+            if key == "face_frame" { file.controls["link_face"] = 0 }
+            if key == "link_face" && updated == 0 {
+                file.controls["face_frame"] = file.controls["masculinity"]
+            }
+            file.controls[key] = updated
+        })
     }
 
     private func applyFace(_ name: String) {

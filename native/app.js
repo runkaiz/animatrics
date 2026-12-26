@@ -509,8 +509,20 @@ async function start(){
  $('loadCartographer').onclick=()=>{load(meta.faces.Cartographer);focus('Head')}
  $('loadTraveler').hidden=!meta.faces.Traveler
  $('loadTraveler').onclick=()=>{load(meta.faces.Traveler);focus('Head')}
+ for(const [group,choices] of Object.entries(meta.faceParts)){
+   const title=document.createElement('h2')
+   title.textContent=group
+   const row=document.createElement('section')
+   for(const [name,values] of Object.entries(choices)){
+     const button=document.createElement('button')
+     button.textContent=name
+     button.onclick=()=>load(values)
+     row.append(button)
+   }
+   $('faceParts').append(title,row)
+ }
  $('faceReset').onclick=()=>{
-   display('link_face',1)
+   display('link_face',meta.default.link_face)
    display('facial_structure',0)
    for(const [key,field] of Object.entries(meta.fields)){
      if(faceGroups.includes(field.group))display(key,field.default)

@@ -15,7 +15,7 @@ version=$(plutil -extract version raw -o - package.json)
 plutil -insert CFBundleShortVersionString -string "$version" "$contents/Info.plist"
 cp base/{Animatrics-Base.blend,LICENSE.md} "$resources/base/"
 cp ASSETS.md "$resources/"
-cp native/{appearance,controls,editor,model,portable,spec}.py native/{cartographer,traveler}.json macos/worker.py "$resources/native/"
+cp native/{appearance,controls,editor,model,portable,spec}.py native/{cartographer,traveler,face-parts}.json macos/worker.py "$resources/native/"
 rm -rf "$contents/Helpers/Blender.app"
 ditto "$blender" "$contents/Helpers/Blender.app"
 # Local Blender sessions can leave extra bytecode outside its signed manifest.

@@ -22,6 +22,14 @@ def open_model():
     return Model()
 
 
+FACE_PARTS = json.loads(Path(__file__).with_name('face-parts.json').read_text())
+
+
+def new_character(model):
+    # Keep the rig's linked default for legacy partial documents.
+    return spec.parse(model, {'link_face': 0})
+
+
 def catalog(model):
     # Presets replace the entire identity, leaving expression and body intact.
     identity = {k: f['default'] for k, f in model.fields.items() if f['group'] in FACE_GROUPS}
@@ -29,7 +37,7 @@ def catalog(model):
     for name in ('traveler', 'cartographer'):
         values = json.loads(Path(__file__).with_name(name + '.json').read_text())
         faces[name.title()] = identity | values | dict(link_face=0, facial_structure=0)
-    return dict(fields=model.fields, initial=spec.parse(model, {}), expressions=PRESETS,
+    return dict(fields=model.fields, initial=new_character(model), faceParts=FACE_PARTS, expressions=PRESETS,
                 links=LINKS, faces=faces, faceGroups=list(FACE_GROUPS))
 
 

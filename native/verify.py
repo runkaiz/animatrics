@@ -117,7 +117,35 @@ def check_neck(model):
     print('Middle and upper neck deformation passed on all eight body surfaces')
 
 
+def check_face_parts(model):
+    import editor, spec
+    from controls import FACE_GROUPS
+    initial = editor.new_character(model)['controls']
+    assert initial['link_face'] == 0
+    assert spec.parse(model, {'masculinity': 1})['controls']['link_face'] == 1
+    seen, names = set(), set()
+    for choices in editor.FACE_PARTS.values():
+        keys = set(next(iter(choices.values())))
+        assert keys.isdisjoint(seen)
+        seen.update(keys)
+        for name, values in choices.items():
+            assert name not in names and set(values) == keys
+            names.add(name)
+            assert all(k == 'link_face' or model.fields[k]['group'] in FACE_GROUPS for k in keys)
+            spec.parse(model, values)
+    for structure in editor.FACE_PARTS['Structure'].values():
+        settings = initial | structure | dict(blink=.3, cheeks=-1)
+        model.set(settings)
+        face = world(model.parts['Face'])
+        model.set(settings | dict(masculinity=1))
+        assert np.array_equal(face, world(model.parts['Face']))
+        assert report(model)['ok']
+    model.set({})
+    print('Independent face parts and legacy frame link passed')
+
+
 def check(model):
+    check_face_parts(model)
     check_neck(model)
     check_face_rim(model)
     check_mouth(model)

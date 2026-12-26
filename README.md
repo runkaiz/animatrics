@@ -22,6 +22,10 @@ The [Blender model](base/Animatrics-Base.blend) is the source for both editors a
 
 The Mac and browser editors use the same Python engine for rig evaluation, presets, character settings, measurements and exports. SwiftUI and SceneKit provide the Mac interface. The browser uses HTML and Three.js. See [maintaining the shared engine](native/README.md#maintaining-the-shared-engine) for the update and test workflow.
 
+## Build a face
+
+In **Face shape** on Mac or **Advanced → Face** in the browser, combine structure, cheeks, eye shape, brows and lashes. New faces stay independent of the body frame. [Compose a face from the command line](native/README.md#compose-a-face) to generate editable character JSON.
+
 ## Mac app
 
 Open `output/Animatrics.app` after building. The app works offline and can be moved as a single bundle. It includes the model and a private copy of Blender. The Mac running the app needs no separate Blender, Node.js, or Python installation.
